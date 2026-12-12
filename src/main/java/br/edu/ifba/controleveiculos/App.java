@@ -30,14 +30,23 @@ public final class App {
         System.out.println("Dados mantidos somente durante esta execução.");
         System.out.println("Categoria inicial disponível: " + padrao.getNome());
         System.out.println("Configure a conta administradora inicial.");
-        String nome = Entrada.texto("Nome do administrador: ");
-        String email = Entrada.texto("E-mail do administrador: ");
-        String senha = Entrada.texto("Senha do administrador (mínimo 6 caracteres): ");
-        try {
-            usuarios.cadastrarAdministradorInicial(nome, email, senha);
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println("Não foi possível criar o administrador: " + e.getMessage());
-            return;
+        boolean criado = false;
+        while (!criado) {
+            String nome = Entrada.texto("Nome do administrador (Enter vazio para cancelar): ");
+            if (nome.isBlank()) {
+                System.out.println("Configuração cancelada. Encerrando.");
+                return;
+            }
+            String email = Entrada.texto("E-mail do administrador: ");
+            String senha = Entrada.texto("Senha do administrador (mínimo 6 caracteres): ");
+            try {
+                usuarios.cadastrarAdministradorInicial(nome, email, senha);
+                criado = true;
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                // C5: repete a leitura em vez de encerrar
+                System.out.println("Não foi possível criar o administrador: " + e.getMessage());
+                System.out.println("Tente novamente.");
+            }
         }
 
         Usuario logado = new MenuLogin(usuarios).entrar();

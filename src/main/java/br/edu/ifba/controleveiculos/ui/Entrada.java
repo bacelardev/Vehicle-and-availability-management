@@ -1,5 +1,6 @@
 package br.edu.ifba.controleveiculos.ui;
 
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /**
@@ -26,7 +27,15 @@ public final class Entrada {
             throw new IllegalStateException("A entrada do console ainda não foi configurada.");
         }
         System.out.print(mensagem);
-        return LEITOR.nextLine().trim();
+        try {
+            return LEITOR.nextLine().trim();
+        } catch (NoSuchElementException | IllegalStateException e) {
+            // C3: fim da entrada (Ctrl+Z/Ctrl+D ou stdin fechado)
+            System.out.println();
+            System.out.println("Entrada encerrada. O programa será finalizado.");
+            System.exit(0);
+            throw e; // inalcançável
+        }
     }
 
     public static int inteiro(String mensagem) {
@@ -42,7 +51,11 @@ public final class Entrada {
     public static double decimal(String mensagem) {
         while (true) {
             try {
-                return Double.parseDouble(texto(mensagem));
+                double valor = Double.parseDouble(texto(mensagem));
+                if (!Double.isFinite(valor)) {
+                    throw new NumberFormatException("NaN/Infinity não são aceitos."); // #28
+                }
+                return valor;
             } catch (NumberFormatException e) {
                 System.out.println("Digite um número válido.");
             }

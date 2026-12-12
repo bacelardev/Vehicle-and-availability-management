@@ -41,7 +41,7 @@ public class TelaRetirada {
                     : "Retirada sem reserva.");
         } catch (DateTimeParseException e) {
             System.out.println("Data inválida. Use o formato dd/MM/yyyy HH:mm.");
-        } catch (RegraNegocioException e) {
+        } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException e) {
             System.out.println("Não foi possível registrar: " + e.getMessage());
         }
     }

@@ -42,7 +42,7 @@ public class TelaDevolucao {
                     : "Veículo liberado para novas reservas.");
         } catch (NumberFormatException e) {
             System.out.println("Quilometragem inválida. Digite apenas números.");
-        } catch (RegraNegocioException e) {
+        } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException e) {
             System.out.println("Não foi possível registrar: " + e.getMessage());
         }
     }

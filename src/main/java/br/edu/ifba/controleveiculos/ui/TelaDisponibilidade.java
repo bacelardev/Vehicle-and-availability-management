@@ -37,6 +37,8 @@ public class TelaDisponibilidade {
             listaDisponiveis(inicio, fimDt);
         } catch (DateTimeParseException e) {
             System.out.println("Data inválida. Use o formato dd/MM/yyyy HH:mm.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Não foi possível: " + e.getMessage());
         }
     }
 

@@ -57,7 +57,8 @@ public class TelaManutencao {
                     case 0 -> { }
                     default -> System.out.println("Opção inválida.");
                 }
-            } catch (RegraNegocioException | IllegalArgumentException | DateTimeParseException e) {
+            } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException
+                     | DateTimeParseException e) {
                 System.out.println("Não foi possível: " + e.getMessage());
             }
         } while (opcao != 0);
@@ -132,17 +133,22 @@ public class TelaManutencao {
         System.out.println("Atendendo: " + m);
     }
 
-    private TipoManutencao lerTipo() {
+    static TipoManutencao lerTipo() {
         System.out.println("Tipo: 1 - PREVENTIVA | 2 - CORRETIVA");
-        return Entrada.inteiro("Tipo: ") == 2 ? TipoManutencao.CORRETIVA : TipoManutencao.PREVENTIVA;
+        return switch (Entrada.inteiro("Tipo: ")) {
+            case 1 -> TipoManutencao.PREVENTIVA;
+            case 2 -> TipoManutencao.CORRETIVA;
+            default -> throw new IllegalArgumentException("Tipo de manutenção inválido.");
+        };
     }
 
-    private PrioridadeManutencao lerPrioridade() {
+    static PrioridadeManutencao lerPrioridade() {
         System.out.println("Prioridade: 1 - ALTA | 2 - MÉDIA | 3 - BAIXA");
         return switch (Entrada.inteiro("Prioridade: ")) {
+            case 1 -> PrioridadeManutencao.ALTA;
             case 2 -> PrioridadeManutencao.MEDIA;
             case 3 -> PrioridadeManutencao.BAIXA;
-            default -> PrioridadeManutencao.ALTA;
+            default -> throw new IllegalArgumentException("Prioridade inválida.");
         };
     }
 }

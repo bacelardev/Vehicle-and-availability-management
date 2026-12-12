@@ -42,7 +42,8 @@ public class TelaReserva {
                     case 0 -> { }
                     default -> System.out.println("Opção inválida.");
                 }
-            } catch (RegraNegocioException | IllegalArgumentException | DateTimeParseException e) {
+            } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException
+                     | DateTimeParseException e) {
                 System.out.println("Não foi possível: " + e.getMessage());
             }
         } while (opcao != 0);

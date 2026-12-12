@@ -2,6 +2,7 @@ package br.edu.ifba.controleveiculos.ui;
 
 import br.edu.ifba.controleveiculos.model.Permissao;
 import br.edu.ifba.controleveiculos.model.Usuario;
+import br.edu.ifba.controleveiculos.service.RegraNegocioException;
 
 import java.util.Scanner;
 
@@ -68,16 +69,19 @@ public class ConsoleMenu {
             }
             System.out.println("0 - Sair");
             opcao = Entrada.inteiro("Opção: ");
-            switch (opcao) {
-                case 1 -> { if (tem(Permissao.VER_DASHBOARD)) telaDashboard.exibir(logado); else invalida(); }
-                case 2 -> { if (tem(Permissao.GERENCIAR_USUARIOS)) menuUsuarios.exibir(logado); else invalida(); }
-                case 3 -> { if (tem(Permissao.CONSULTAR_VEICULOS) || tem(Permissao.CADASTRAR_VEICULO)) telaVeiculo.exibir(logado); else invalida(); }
-                case 4 ->SubMenuDisponibilidadeReservas();
-                case 5 -> { if (tem(Permissao.REGISTRAR_RETIRADA) || tem(Permissao.REGISTRAR_DEVOLUCAO)) telaAluguel.exibir(); else invalida(); }
-                case 6 -> { if (tem(Permissao.CADASTRAR_MANUTENCAO) || tem(Permissao.VER_VEICULOS_PARA_MANUTENCAO)) telaManutencao.exibir(); else invalida(); }
-                case 0 -> System.out.println("Encerrando a sessão...");
-                default -> invalida();
-            }
+            final int escolhida = opcao;
+            executarProtegido(() -> {
+                switch (escolhida) {
+                    case 1 -> { if (tem(Permissao.VER_DASHBOARD)) telaDashboard.exibir(logado); else invalida(); }
+                    case 2 -> { if (tem(Permissao.GERENCIAR_USUARIOS)) menuUsuarios.exibir(logado); else invalida(); }
+                    case 3 -> { if (tem(Permissao.CONSULTAR_VEICULOS) || tem(Permissao.CADASTRAR_VEICULO)) telaVeiculo.exibir(logado); else invalida(); }
+                    case 4 ->SubMenuDisponibilidadeReservas();
+                    case 5 -> { if (tem(Permissao.REGISTRAR_RETIRADA) || tem(Permissao.REGISTRAR_DEVOLUCAO)) telaAluguel.exibir(); else invalida(); }
+                    case 6 -> { if (tem(Permissao.CADASTRAR_MANUTENCAO) || tem(Permissao.VER_VEICULOS_PARA_MANUTENCAO)) telaManutencao.exibir(); else invalida(); }
+                    case 0 -> System.out.println("Encerrando a sessão...");
+                    default -> invalida();
+                }
+            });
         } while (opcao != 0);
     }
 
@@ -94,13 +98,36 @@ public class ConsoleMenu {
             if (tem(Permissao.REALIZAR_RESERVA)) System.out.println("2 - Reservas");
             System.out.println("0 - Voltar");
             opcao = Entrada.inteiro("Opção: ");
-            switch (opcao) {
-                case 1 -> { if (tem(Permissao.VERIFICAR_DISPONIBILIDADE)) telaDisponibilidade.exibir(); else invalida(); }
-                case 2 -> { if (tem(Permissao.REALIZAR_RESERVA)) telaReserva.exibir(); else invalida(); }
-                case 0 -> { }
-                default -> invalida();
-            }
+            final int escolhida = opcao;
+            executarProtegido(() -> {
+                switch (escolhida) {
+                    case 1 -> { if (tem(Permissao.VERIFICAR_DISPONIBILIDADE)) telaDisponibilidade.exibir(); else invalida(); }
+                    case 2 -> { if (tem(Permissao.REALIZAR_RESERVA)) telaReserva.exibir(); else invalida(); }
+                    case 0 -> { }
+                    default -> invalida();
+                }
+            });
         } while (opcao != 0);
+    }
+
+    /**
+     * Tratamento centralizado (C2): nenhuma exceção de uma tela derruba o
+     * console; a mensagem é exibida e o usuário volta ao menu.
+     */
+    static void executarProtegido(Runnable acao) {
+        try {
+            acao.run();
+        } catch (RegraNegocioException e) {
+            System.out.println("Não foi possível: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Dado inválido: " + e.getMessage());
+        } catch (IllegalStateException e) {
+            System.out.println("Operação não permitida no estado atual: " + e.getMessage());
+        } catch (SecurityException e) {
+            System.out.println("Acesso negado: " + e.getMessage());
+        } catch (RuntimeException e) {
+            System.out.println("Erro inesperado (" + e.getClass().getSimpleName() + "): " + e.getMessage());
+        }
     }
 
     private boolean tem(Permissao permissao) {

@@ -2,6 +2,7 @@ package br.edu.ifba.controleveiculos.ui;
 
 import br.edu.ifba.controleveiculos.model.Aluguel;
 import br.edu.ifba.controleveiculos.service.AluguelService;
+import br.edu.ifba.controleveiculos.service.RegraNegocioException;
 
 import java.util.List;
 import java.util.Scanner;
@@ -33,12 +34,16 @@ public class TelaAluguel {
             System.out.println("3 - Consultar histórico");
             System.out.println("0 - Voltar");
             opcao = Entrada.inteiro("Opção: ");
-            switch (opcao) {
-                case 1 -> telaRetirada.exibir();
-                case 2 -> telaDevolucao.exibir();
-                case 3 -> historico();
-                case 0 -> { }
-                default -> System.out.println("Opção inválida.");
+            try {
+                switch (opcao) {
+                    case 1 -> telaRetirada.exibir();
+                    case 2 -> telaDevolucao.exibir();
+                    case 3 -> historico();
+                    case 0 -> { }
+                    default -> System.out.println("Opção inválida.");
+                }
+            } catch (RegraNegocioException | IllegalArgumentException | IllegalStateException e) {
+                System.out.println("Não foi possível: " + e.getMessage());
             }
         } while (opcao != 0);
     }
