@@ -38,4 +38,20 @@ class UiEntradaTest {
         assertDoesNotThrow(() -> ConsoleMenu.executarProtegido(() -> { throw new SecurityException("x"); }));
         assertDoesNotThrow(() -> ConsoleMenu.executarProtegido(() -> { throw new NullPointerException("x"); }));
     }
+
+    // C3 / A2: fim da entrada vira exceção própria, sem System.exit
+    @Test void entradaEncerradaLancaExcecao() {
+        digitar("");
+        assertThrows(EntradaEncerradaException.class, () -> Entrada.texto("x"));
+    }
+
+    @Test void entradaEncerradaNoMeioDeInteiroNaoEntraEmLaco() {
+        digitar("abc\n");
+        assertThrows(EntradaEncerradaException.class, () -> Entrada.inteiro("Opção: "));
+    }
+
+    @Test void executarProtegidoNaoCapturaEntradaEncerrada() {
+        assertThrows(EntradaEncerradaException.class,
+                () -> ConsoleMenu.executarProtegido(() -> { throw new EntradaEncerradaException(); }));
+    }
 }

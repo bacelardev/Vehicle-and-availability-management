@@ -30,11 +30,8 @@ public final class Entrada {
         try {
             return LEITOR.nextLine().trim();
         } catch (NoSuchElementException | IllegalStateException e) {
-            // C3: fim da entrada (Ctrl+Z/Ctrl+D ou stdin fechado)
-            System.out.println();
-            System.out.println("Entrada encerrada. O programa será finalizado.");
-            System.exit(0);
-            throw e; // inalcançável
+            // C3: fim da entrada (Ctrl+Z/Ctrl+D ou stdin fechado); tratada em App.main
+            throw new EntradaEncerradaException(e);
         }
     }
 

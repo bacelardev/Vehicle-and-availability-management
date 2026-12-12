@@ -11,7 +11,17 @@ import java.util.Scanner;
 public final class App {
     private App() { }
 
+    /** Ponto de entrada do console: único lugar que trata o fim da entrada (C3/A2). */
     public static void main(String[] args) {
+        try {
+            executar();
+        } catch (EntradaEncerradaException e) {
+            System.out.println();
+            System.out.println("Entrada encerrada. O programa foi finalizado.");
+        }
+    }
+
+    private static void executar() {
         Scanner scanner = new Scanner(System.in);
         Entrada.configurar(scanner);
 

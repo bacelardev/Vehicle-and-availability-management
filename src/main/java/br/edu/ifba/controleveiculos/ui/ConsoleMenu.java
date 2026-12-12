@@ -117,6 +117,8 @@ public class ConsoleMenu {
     static void executarProtegido(Runnable acao) {
         try {
             acao.run();
+        } catch (EntradaEncerradaException e) {
+            throw e; // A2: só o ponto de entrada trata (evita laço lendo entrada encerrada)
         } catch (RegraNegocioException e) {
             System.out.println("Não foi possível: " + e.getMessage());
         } catch (IllegalArgumentException e) {
