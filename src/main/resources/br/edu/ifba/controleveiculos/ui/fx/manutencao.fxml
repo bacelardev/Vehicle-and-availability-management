@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifba.controleveiculos.ui.fx.controller.ManutencaoController" spacing="12">
+    <Label text="Manutenção" styleClass="titulo-tela"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="12" HBox.hgrow="ALWAYS">
+            <VBox spacing="8" styleClass="secao" VBox.vgrow="ALWAYS">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Manutenções ativas" styleClass="titulo-secao"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <HBox fx:id="acoes" spacing="8">
+                        <Button fx:id="botaoIniciar" text="Iniciar" onAction="#iniciar" styleClass="botao-secundario"/>
+                        <Button fx:id="botaoConcluir" text="Concluir" onAction="#concluir" styleClass="botao-primario"/>
+                        <Button fx:id="botaoCancelar" text="Cancelar" onAction="#cancelar" styleClass="botao-perigo"/>
+                    </HBox>
+                </HBox>
+                <TableView fx:id="ativas" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colId" text="#" prefWidth="40"/>
+                        <TableColumn fx:id="colPlaca" text="Placa" prefWidth="80"/>
+                        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="85"/>
+                        <TableColumn fx:id="colPrioridade" text="Prioridade" prefWidth="80"/>
+                        <TableColumn fx:id="colStatus" text="Status" prefWidth="100"/>
+                        <TableColumn fx:id="colMotivo" text="Motivo" prefWidth="160"/>
+                        <TableColumn fx:id="colKm" text="Km ref." prefWidth="80"/>
+                        <TableColumn fx:id="colCadastro" text="Cadastro" prefWidth="115"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                </TableView>
+                <Label fx:id="mensagem" wrapText="true" styleClass="mensagem-sucesso"/>
+            </VBox>
+            <VBox fx:id="painelFila" spacing="8" styleClass="secao" prefHeight="230">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Fila de prioridade" styleClass="titulo-secao"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Identificar necessidades" onAction="#identificarNecessidades"
+                            styleClass="botao-secundario"/>
+                    <Button fx:id="botaoAtender" text="Atender próximo" onAction="#atenderProximo"
+                            styleClass="botao-primario"/>
+                </HBox>
+                <TableView fx:id="fila" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colFilaPos" text="Ordem" prefWidth="60" sortable="false"/>
+                        <TableColumn fx:id="colFilaPlaca" text="Placa" prefWidth="90" sortable="false"/>
+                        <TableColumn fx:id="colFilaPrioridade" text="Prioridade" prefWidth="90" sortable="false"/>
+                        <TableColumn fx:id="colFilaMotivo" text="Motivo" prefWidth="260" sortable="false"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                </TableView>
+            </VBox>
+        </VBox>
+        <VBox fx:id="formulario" spacing="6" prefWidth="260" minWidth="240" styleClass="secao">
+            <Label text="Registrar manutenção" styleClass="titulo-secao"/>
+            <Label text="Placa" styleClass="rotulo-campo"/>
+            <ComboBox fx:id="placa" maxWidth="Infinity"/>
+            <Label text="Tipo" styleClass="rotulo-campo"/>
+            <ComboBox fx:id="tipo" maxWidth="Infinity"/>
+            <Label text="Prioridade" styleClass="rotulo-campo"/>
+            <ComboBox fx:id="prioridade" maxWidth="Infinity"/>
+            <Label text="Motivo" styleClass="rotulo-campo"/>
+            <TextField fx:id="motivo"/>
+            <Label text="Km de referência" styleClass="rotulo-campo"/>
+            <TextField fx:id="km"/>
+            <Region minHeight="6"/>
+            <Button text="Registrar" onAction="#registrar" styleClass="botao-primario" maxWidth="Infinity"/>
+            <Label text="A manutenção entra como agendada e bloqueia o veículo." wrapText="true" styleClass="dica"/>
+        </VBox>
+    </HBox>
+</VBox>

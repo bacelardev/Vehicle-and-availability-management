@@ -26,6 +26,7 @@ public final class FabricaControllers implements Callback<Class<?>, Object> {
         construtores.put(DisponibilidadeController.class, () -> new DisponibilidadeController(s.disponibilidade(), erros));
         construtores.put(ReservasController.class, () -> new ReservasController(s.reservas(), s.veiculos(), erros));
         construtores.put(AlugueisController.class, () -> new AlugueisController(s.alugueis(), s.veiculos(), sessao, erros));
+        construtores.put(ManutencaoController.class, () -> new ManutencaoController(s.manutencao(), s.veiculos(), sessao, erros));
     }
 
     @Override
