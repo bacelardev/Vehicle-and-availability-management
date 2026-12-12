@@ -167,6 +167,18 @@ public class AluguelService {
         return new DevolucaoResultado(aluguel, aluguel.calcularKmPercorridos(), atraso, manutencaoNecessaria);
     }
 
+    /** Aluguéis ainda não devolvidos, na ordem de retirada. */
+    public List<Aluguel> listarEmAndamento() {
+        return repositorio.listarTodos().stream().filter(Aluguel::estaEmAndamento).toList();
+    }
+
+    /** Soma dos km percorridos em todos os aluguéis finalizados do histórico. */
+    public int totalKmPercorridos() {
+        int total = 0;
+        for (Aluguel a : historico.listarTodos()) total += a.calcularKmPercorridos();
+        return total;
+    }
+
     public List<Aluguel> consultarHistorico() {
         return historico.listarMaisRecentesPrimeiro();
     }

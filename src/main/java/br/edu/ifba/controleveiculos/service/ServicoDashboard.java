@@ -11,16 +11,23 @@ public class ServicoDashboard {
         this.fonte = java.util.Objects.requireNonNull(fonte);
     }
 
-    public String montar(Usuario usuario) {
+    /** Indicadores da frota; exige VER_DASHBOARD ({@link SecurityException} caso contrário). */
+    public Indicadores indicadores(Usuario usuario) {
         if (usuario == null || !usuario.temPermissao(Permissao.VER_DASHBOARD)) {
             throw new SecurityException("perfil sem permissão para visualizar o dashboard.");
         }
+        return new Indicadores(fonte.totalVeiculos(), fonte.veiculosDisponiveis(), fonte.veiculosReservados(),
+                fonte.veiculosAlugados(), fonte.veiculosEmManutencao(), fonte.reservasRealizadas());
+    }
+
+    public String montar(Usuario usuario) {
+        Indicadores i = indicadores(usuario);
         return "===== DASHBOARD DA FROTA =====\n"
-                + "Veículos: " + fonte.totalVeiculos() + "\n"
-                + "Disponíveis: " + fonte.veiculosDisponiveis() + "\n"
-                + "Reservados: " + fonte.veiculosReservados() + "\n"
-                + "Alugados: " + fonte.veiculosAlugados() + "\n"
-                + "Em manutenção: " + fonte.veiculosEmManutencao() + "\n"
-                + "Reservas realizadas: " + fonte.reservasRealizadas();
+                + "Veículos: " + i.totalVeiculos() + "\n"
+                + "Disponíveis: " + i.disponiveis() + "\n"
+                + "Reservados: " + i.reservados() + "\n"
+                + "Alugados: " + i.alugados() + "\n"
+                + "Em manutenção: " + i.emManutencao() + "\n"
+                + "Reservas realizadas: " + i.reservasRealizadas();
     }
 }

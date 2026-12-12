@@ -57,6 +57,13 @@ public class CategoriaService {
         }
     }
 
+    /** Cópia das categorias cadastradas (usada pela GUI; o console usa {@link #listar()}). */
+    public Lista<Categoria> listarTodas() {
+        Lista<Categoria> copia = new Lista<>();
+        categorias.forEach(copia::adicionar);
+        return copia;
+    }
+
     public boolean existeAlguma() {
         return !categorias.vazia();
     }

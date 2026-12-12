@@ -35,6 +35,11 @@ public class ServicoUsuario {
         return cadastrar(nome, email, senha, PerfilUsuario.ADMINISTRADOR);
     }
 
+    /** Há ao menos um usuário cadastrado? Se não houver, a GUI abre a configuração inicial. */
+    public boolean possuiUsuarios() {
+        return !lista.estaVazia();
+    }
+
     public Usuario cadastrar(Usuario solicitante, String nome, String email, String senha, PerfilUsuario perfil) {
         exigirGerenciamento(solicitante);
         return cadastrar(nome, email, senha, perfil);

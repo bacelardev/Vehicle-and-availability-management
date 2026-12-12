@@ -25,17 +25,15 @@ public final class App {
         Scanner scanner = new Scanner(System.in);
         Entrada.configurar(scanner);
 
-        CategoriaService categorias = new CategoriaService();
-        Categoria padrao = categorias.cadastrar("Geral", "Categoria inicial");
-        VeiculoService veiculos = new VeiculoService();
-        ManutencaoService manutencao = new ManutencaoService(veiculos);
-        ReservaService reservas = new ReservaService(veiculos, manutencao);
-        manutencao.conectarReservas(reservas);
-        DisponibilidadeService disponibilidade = new DisponibilidadeService(veiculos, reservas, manutencao);
-        AluguelService alugueis = new AluguelService(new AluguelRepository(),
-                new br.edu.ifba.controleveiculos.model.HistoricoAluguel(),
-                veiculos, reservas, manutencao);
-        ServicoUsuario usuarios = new ServicoUsuario(100);
+        Composicao c = new Composicao();
+        CategoriaService categorias = c.categorias();
+        Categoria padrao = categorias.buscarPorNome(Composicao.CATEGORIA_INICIAL);
+        VeiculoService veiculos = c.veiculos();
+        ManutencaoService manutencao = c.manutencao();
+        ReservaService reservas = c.reservas();
+        DisponibilidadeService disponibilidade = c.disponibilidade();
+        AluguelService alugueis = c.alugueis();
+        ServicoUsuario usuarios = c.usuarios();
 
         System.out.println("Sistema de Controle de Veículos e Disponibilidade");
         System.out.println("Dados mantidos somente durante esta execução.");
@@ -66,7 +64,7 @@ public final class App {
             return;
         }
 
-        ServicoDashboard dashboard = new ServicoDashboard(new FonteDadosFrotaImpl(veiculos, reservas));
+        ServicoDashboard dashboard = c.dashboard();
         ConsoleMenu menu = new ConsoleMenu(logado, scanner,
                 new TelaDashboard(dashboard), new MenuUsuarios(usuarios),
                 new TelaVeiculo(scanner, veiculos, categorias),

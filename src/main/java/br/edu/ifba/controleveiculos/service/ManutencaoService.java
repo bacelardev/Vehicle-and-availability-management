@@ -259,6 +259,13 @@ public class ManutencaoService implements ManutencaoPort {
         return resultado;
     }
 
+    /** Cópia da fila de prioridade na ordem de atendimento (a frente primeiro). */
+    public Lista<Manutencao> listarFilaPrioridade() {
+        Lista<Manutencao> copia = new Lista<>();
+        for (Manutencao m : filaPrioridade) copia.adicionar(m);
+        return copia;
+    }
+
     /** Próxima manutenção da fila de prioridade, sem removê-la. */
     public Manutencao proximoDaFila() {
         exigirFilaNaoVazia();
