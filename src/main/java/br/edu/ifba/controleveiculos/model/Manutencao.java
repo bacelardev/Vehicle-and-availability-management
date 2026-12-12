@@ -68,14 +68,13 @@ public class Manutencao {
     public StatusManutencao getStatus() { return status; }
 
     /**
-     * Transições válidas (#14): AGENDADA -> EM_ANDAMENTO/CONCLUIDA/CANCELADA e
+     * Transições válidas (#13/#14): AGENDADA -> EM_ANDAMENTO/CANCELADA e
      * EM_ANDAMENTO -> CONCLUIDA/CANCELADA. CONCLUIDA e CANCELADA são finais.
      */
     public void setStatus(StatusManutencao novo) {
         Objects.requireNonNull(novo, "Status é obrigatório.");
         boolean valida = switch (status) {
-            case AGENDADA -> novo == StatusManutencao.EM_ANDAMENTO
-                    || novo == StatusManutencao.CONCLUIDA || novo == StatusManutencao.CANCELADA;
+            case AGENDADA -> novo == StatusManutencao.EM_ANDAMENTO || novo == StatusManutencao.CANCELADA;
             case EM_ANDAMENTO -> novo == StatusManutencao.CONCLUIDA || novo == StatusManutencao.CANCELADA;
             case CONCLUIDA, CANCELADA -> false;
         };

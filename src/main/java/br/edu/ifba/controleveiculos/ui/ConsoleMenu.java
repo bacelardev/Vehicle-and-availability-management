@@ -71,7 +71,7 @@ public class ConsoleMenu {
             switch (opcao) {
                 case 1 -> { if (tem(Permissao.VER_DASHBOARD)) telaDashboard.exibir(logado); else invalida(); }
                 case 2 -> { if (tem(Permissao.GERENCIAR_USUARIOS)) menuUsuarios.exibir(logado); else invalida(); }
-                case 3 -> { if (tem(Permissao.CONSULTAR_VEICULOS) || tem(Permissao.CADASTRAR_VEICULO)) telaVeiculo.exibir(); else invalida(); }
+                case 3 -> { if (tem(Permissao.CONSULTAR_VEICULOS) || tem(Permissao.CADASTRAR_VEICULO)) telaVeiculo.exibir(logado); else invalida(); }
                 case 4 ->SubMenuDisponibilidadeReservas();
                 case 5 -> { if (tem(Permissao.REGISTRAR_RETIRADA) || tem(Permissao.REGISTRAR_DEVOLUCAO)) telaAluguel.exibir(); else invalida(); }
                 case 6 -> { if (tem(Permissao.CADASTRAR_MANUTENCAO) || tem(Permissao.VER_VEICULOS_PARA_MANUTENCAO)) telaManutencao.exibir(); else invalida(); }

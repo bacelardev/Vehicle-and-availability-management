@@ -19,4 +19,7 @@ public interface ManutencaoPort {
 
     /** Há manutenção ativa que se sobreponha ao período informado? (RN03) */
     boolean temManutencaoAtivaNoPeriodo(String placa, LocalDateTime inicio, LocalDateTime fim);
+
+    /** Há manutenção ativa (agendada ou em andamento) para o veículo? (#3) */
+    boolean temManutencaoAtiva(String placa);
 }

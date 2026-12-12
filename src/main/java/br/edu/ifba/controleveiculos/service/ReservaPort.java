@@ -23,4 +23,11 @@ public interface ReservaPort {
 
     /** Há alguma reserva ativa que se sobreponha ao período informado? (RN02) */
     boolean existeReservaAtivaNoPeriodo(String placa, LocalDateTime inicio, LocalDateTime fim);
+
+    /**
+     * Há reserva ativa sobreposta ao período, desconsiderando a reserva
+     * {@code reservaIgnorada}? Usado na retirada antecipada (#9).
+     */
+    boolean existeOutraReservaAtivaNoPeriodo(String placa, LocalDateTime inicio, LocalDateTime fim,
+                                             long reservaIgnorada);
 }

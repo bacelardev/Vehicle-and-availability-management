@@ -1,7 +1,6 @@
 package br.edu.ifba.controleveiculos;
 
 import br.edu.ifba.controleveiculos.model.Categoria;
-import br.edu.ifba.controleveiculos.model.PerfilUsuario;
 import br.edu.ifba.controleveiculos.model.Usuario;
 import br.edu.ifba.controleveiculos.service.*;
 import br.edu.ifba.controleveiculos.ui.*;
@@ -35,8 +34,8 @@ public final class App {
         String email = Entrada.texto("E-mail do administrador: ");
         String senha = Entrada.texto("Senha do administrador (mínimo 6 caracteres): ");
         try {
-            usuarios.cadastrar(nome, email, senha, PerfilUsuario.ADMINISTRADOR);
-        } catch (IllegalArgumentException e) {
+            usuarios.cadastrarAdministradorInicial(nome, email, senha);
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println("Não foi possível criar o administrador: " + e.getMessage());
             return;
         }

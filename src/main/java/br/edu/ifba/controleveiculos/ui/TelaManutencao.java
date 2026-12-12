@@ -41,6 +41,7 @@ public class TelaManutencao {
             System.out.println("5 - Cancelar manutenção");
             System.out.println("6 - Histórico por placa");
             System.out.println("7 - Atender próximo da fila (prioridade)");
+            System.out.println("8 - Iniciar manutenção");
             System.out.println("0 - Voltar");
             opcao = Entrada.inteiro("Opção: ");
             try {
@@ -52,6 +53,7 @@ public class TelaManutencao {
                     case 5 -> cancelar();
                     case 6 -> historico();
                     case 7 -> atenderProximo();
+                    case 8 -> iniciar();
                     case 0 -> { }
                     default -> System.out.println("Opção inválida.");
                 }
@@ -95,6 +97,12 @@ public class TelaManutencao {
             return;
         }
         ativas.forEach(System.out::println);
+    }
+
+    private void iniciar() {
+        long id = Entrada.inteiro("ID da manutenção a iniciar: ");
+        Manutencao m = manutencao.iniciar(id);
+        System.out.println("Manutenção " + m.getId() + " iniciada (" + m.getPlaca() + ").");
     }
 
     private void concluir() {

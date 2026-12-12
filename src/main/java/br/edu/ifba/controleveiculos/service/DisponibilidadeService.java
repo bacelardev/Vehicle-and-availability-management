@@ -24,12 +24,13 @@ public class DisponibilidadeService {
     private final ManutencaoPort manutencao;
 
     public DisponibilidadeService(VeiculoService veiculos, ReservaPort reservas, ManutencaoPort manutencao) {
-        this.veiculos = veiculos;
-        this.reservas = reservas;
-        this.manutencao = manutencao;
+        this.veiculos = java.util.Objects.requireNonNull(veiculos, "VeiculoService é obrigatório.");
+        this.reservas = java.util.Objects.requireNonNull(reservas, "ReservaPort é obrigatório.");
+        this.manutencao = java.util.Objects.requireNonNull(manutencao, "ManutencaoPort é obrigatório.");
     }
 
     public boolean estaDisponivel(String placa, LocalDateTime inicio, LocalDateTime fim) {
+        exigirPeriodoValido(inicio, fim);
         if (!veiculos.existe(placa)) return false;
         StatusVeiculo status = veiculos.getStatus(placa);
         if (status == StatusVeiculo.ALUGADO || status == StatusVeiculo.MANUTENCAO) return false;
@@ -40,6 +41,7 @@ public class DisponibilidadeService {
 
     /** Lista todos os veículos disponíveis no período informado. */
     public Lista<Veiculo> listarDisponiveis(LocalDateTime inicio, LocalDateTime fim) {
+        exigirPeriodoValido(inicio, fim);
         Lista<Veiculo> resultado = new Lista<>();
         for (Veiculo v : veiculos.listar()) {
             if (estaDisponivel(v.getPlaca(), inicio, fim)) {
@@ -47,5 +49,12 @@ public class DisponibilidadeService {
             }
         }
         return resultado;
+    }
+
+    /** Período obrigatório e com fim posterior ao início (#12). */
+    private static void exigirPeriodoValido(LocalDateTime inicio, LocalDateTime fim) {
+        if (inicio == null || fim == null || !fim.isAfter(inicio)) {
+            throw new IllegalArgumentException("Período inválido: o fim deve ser posterior ao início.");
+        }
     }
 }

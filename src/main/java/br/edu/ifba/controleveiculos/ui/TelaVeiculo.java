@@ -1,6 +1,7 @@
 package br.edu.ifba.controleveiculos.ui;
 
 import br.edu.ifba.controleveiculos.model.Categoria;
+import br.edu.ifba.controleveiculos.model.Usuario;
 import br.edu.ifba.controleveiculos.model.Veiculo;
 import br.edu.ifba.controleveiculos.service.CategoriaService;
 import br.edu.ifba.controleveiculos.service.RegraNegocioException;
@@ -25,7 +26,8 @@ public class TelaVeiculo {
         this.categorias = categorias;
     }
 
-    public void exibir() {
+    /** As operações de escrita exigem permissão no serviço (#1). */
+    public void exibir(Usuario logado) {
         int opcao;
         do {
             System.out.println();
@@ -40,22 +42,24 @@ public class TelaVeiculo {
             opcao = Entrada.inteiro("Opção: ");
             try {
                 switch (opcao) {
-                    case 1 -> cadastrar();
+                    case 1 -> cadastrar(logado);
                     case 2 -> listar();
                     case 3 -> buscar();
                     case 4 -> porCategoria();
-                    case 5 -> ordenar();
-                    case 6 -> remover();
+                    case 5 -> ordenar(logado);
+                    case 6 -> remover(logado);
                     case 0 -> { }
                     default -> System.out.println("Opção inválida.");
                 }
             } catch (RegraNegocioException | IllegalArgumentException e) {
                 System.out.println("Não foi possível: " + e.getMessage());
+            } catch (SecurityException e) {
+                System.out.println("Acesso negado: " + e.getMessage());
             }
         } while (opcao != 0);
     }
 
-    private void cadastrar() {
+    private void cadastrar(Usuario logado) {
         System.out.println();
         String placa = Entrada.texto("Placa: ").toUpperCase();
         String marca = Entrada.texto("Marca: ");
@@ -69,7 +73,7 @@ public class TelaVeiculo {
             System.out.println("Nenhuma categoria disponível. Cadastre uma categoria primeiro.");
             return;
         }
-        Veiculo v = veiculos.cadastrar(placa, marca, modelo, ano, diaria, cat, capacidade, km);
+        Veiculo v = veiculos.cadastrar(logado, placa, marca, modelo, ano, diaria, cat, capacidade, km);
         System.out.println("Veículo cadastrado: " + v.getPlaca() + " (ID " + v.getId() + ").");
     }
 
@@ -81,9 +85,7 @@ public class TelaVeiculo {
         System.out.println("Categorias:");
         categorias.listar();
         int id = Entrada.inteiro("ID da categoria: ");
-        Categoria c = categorias.buscarPorId(id);
-        if (c == null) throw new IllegalArgumentException("Categoria não encontrada: " + id);
-        return c;
+        return categorias.buscarPorId(id); // inexistente: RegraNegocioException
     }
 
     private void listar() {
@@ -97,8 +99,7 @@ public class TelaVeiculo {
 
     private void buscar() {
         String placa = Entrada.texto("Placa: ").toUpperCase();
-        Veiculo v = veiculos.buscarPorPlaca(placa);
-        System.out.println(v != null ? v : "Veículo não encontrado.");
+        System.out.println(veiculos.buscarObrigatorio(placa));
     }
 
     private void porCategoria() {
@@ -111,7 +112,7 @@ public class TelaVeiculo {
         lista.forEach(v -> System.out.println(v.getPlaca() + " - " + v.getModelo()));
     }
 
-    private void ordenar() {
+    private void ordenar(Usuario logado) {
         System.out.println("Ordenar por: 1 - Categoria | 2 - Valor da diária | 3 - Ano");
         int crit = Entrada.inteiro("Critério: ");
         Comparator<Veiculo> c = switch (crit) {
@@ -120,15 +121,14 @@ public class TelaVeiculo {
             case 3 -> Comparator.comparingInt(Veiculo::getAno);
             default -> throw new IllegalArgumentException("Critério inválido.");
         };
-        veiculos.ordenar(c);
+        veiculos.ordenar(logado, c);
         System.out.println("Frota reordenada. Veículos por ordem:");
         veiculos.listar().forEach(v -> System.out.println(v.getPlaca() + " - " + v.getModelo()));
     }
 
-    private void remover() {
+    private void remover(Usuario logado) {
         String placa = Entrada.texto("Placa: ").toUpperCase();
-        if (veiculos.removerPorPlaca(placa)) {
-            System.out.println("Veículo removido.");
-        }
+        veiculos.removerPorPlaca(logado, placa);
+        System.out.println("Veículo removido.");
     }
 }

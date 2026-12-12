@@ -34,7 +34,9 @@ public class AluguelRepository {
     }
 
     public Optional<Aluguel> buscarEmAndamentoPorPlaca(String placa) {
-        if (placa == null) return Optional.empty();
+        if (placa == null) {
+            throw new IllegalArgumentException("A placa é obrigatória.");
+        }
         String alvo = placa.toUpperCase();
         for (Aluguel a : alugueis) {
             if (a.estaEmAndamento() && a.getPlaca().equalsIgnoreCase(alvo)) {

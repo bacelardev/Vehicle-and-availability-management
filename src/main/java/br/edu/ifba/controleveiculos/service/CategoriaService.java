@@ -20,19 +20,25 @@ public class CategoriaService {
         if (nome == null || nome.isBlank()) {
             throw new RegraNegocioException("O nome da categoria é obrigatório.");
         }
+        // #21: nomes únicos, sem diferenciar maiúsculas
+        if (buscarPorNome(nome) != null) {
+            throw new RegraNegocioException("Categoria já cadastrada: " + nome.trim());
+        }
         Categoria categoria = new Categoria((int) proximoId++, nome.trim(),
                 descricao == null ? "" : descricao.trim());
         categorias.adicionar(categoria);
         return categoria;
     }
 
+    /** Busca obrigatória: lança {@link RegraNegocioException} se o id não existir (#33). */
     public Categoria buscarPorId(int id) {
         for (Categoria c : categorias) {
             if (c.getId() == id) return c;
         }
-        return null;
+        throw new RegraNegocioException("Categoria não encontrada: " + id);
     }
 
+    /** Busca opcional por nome: retorna null quando não existe (usada para checar duplicidade). */
     public Categoria buscarPorNome(String nome) {
         if (nome == null) return null;
         for (Categoria c : categorias) {

@@ -11,6 +11,7 @@ import br.edu.ifba.controleveiculos.structures.FilaPrioridade;
 import br.edu.ifba.controleveiculos.structures.Lista;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * Gestão de manutenção de veículos (Rodolfo — US07/US08).
@@ -22,6 +23,8 @@ import java.time.LocalDateTime;
  *   <li>RN03: manutenção ativa em período bloqueado impede disponibilidade;</li>
  *   <li>US08: identifica veículos que atingiram o limite de quilometragem.</li>
  * </ul>
+ * Ciclo de vida: AGENDADA → {@link #iniciar} → EM_ANDAMENTO → {@link #concluir};
+ * {@link #cancelar} vale para as duas primeiras.
  * <p>
  * Consome as estruturas acadêmicas {@link Fila} (FIFO) e
  * {@link FilaPrioridade} (atendimento prioritário), conforme documentação.
@@ -36,7 +39,7 @@ public class ManutencaoService implements ManutencaoPort {
     private int limiteKmManutencao = 10000;
 
     public ManutencaoService(VeiculoPort veiculos) {
-        this.veiculos = veiculos;
+        this.veiculos = Objects.requireNonNull(veiculos, "VeiculoPort é obrigatório.");
     }
 
     public int getLimiteKmManutencao() {
@@ -57,27 +60,43 @@ public class ManutencaoService implements ManutencaoPort {
         return kmAtual >= limiteKmManutencao;
     }
 
+    /**
+     * Encaminha o veículo para manutenção (usado na devolução). Se já houver
+     * manutenção ativa para a placa, apenas bloqueia o veículo, sem duplicar.
+     */
     @Override
     public void encaminharParaManutencao(String placa, String motivo) {
         if (!veiculos.existe(placa)) {
             throw new RegraNegocioException("Veículo não encontrado: " + placa);
         }
-        int km = veiculos.getQuilometragem(placa);
-        PrioridadeManutencao prioridade = PrioridadeManutencao.aPartirDeKm(km, limiteKmManutencao);
-        Manutencao m = new Manutencao(proximoId(), placa.toUpperCase(), motivo,
-                TipoManutencao.CORRETIVA, prioridade, km, LocalDateTime.now(), null);
-        registrar(m);
+        if (!temManutencaoAtiva(placa)) {
+            int km = veiculos.getQuilometragem(placa);
+            PrioridadeManutencao prioridade = PrioridadeManutencao.aPartirDeKm(km, limiteKmManutencao);
+            Manutencao m = new Manutencao(proximoId(), placa.toUpperCase(), motivo,
+                    TipoManutencao.CORRETIVA, prioridade, km, LocalDateTime.now(), null);
+            registrar(m);
+        }
         veiculos.atualizarStatus(placa, StatusVeiculo.MANUTENCAO);
     }
 
     @Override
     public boolean temManutencaoAtivaNoPeriodo(String placa, LocalDateTime inicio, LocalDateTime fim) {
-        if (placa == null || inicio == null || fim == null) return false;
-        String alvo = placa.toUpperCase();
+        Validacao.exigirArgumento(placa, "A placa");
+        Validacao.exigirArgumento(inicio, "O início do período");
+        Validacao.exigirArgumento(fim, "O fim do período");
         for (Manutencao m : todos) {
-            if (m.estaAtiva() && m.getPlaca().equalsIgnoreCase(alvo) && m.sobreponAoIntervalo(inicio, fim)) {
+            if (m.estaAtiva() && m.getPlaca().equalsIgnoreCase(placa.trim()) && m.sobreponAoIntervalo(inicio, fim)) {
                 return true;
             }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean temManutencaoAtiva(String placa) {
+        Validacao.exigirArgumento(placa, "A placa");
+        for (Manutencao m : todos) {
+            if (m.estaAtiva() && m.getPlaca().equalsIgnoreCase(placa.trim())) return true;
         }
         return false;
     }
@@ -94,8 +113,23 @@ public class ManutencaoService implements ManutencaoPort {
         if (motivo == null || motivo.isBlank()) {
             throw new RegraNegocioException("O motivo da manutenção é obrigatório.");
         }
+        if (tipo == null || prioridade == null) {
+            throw new RegraNegocioException("O tipo e a prioridade da manutenção são obrigatórios.");
+        }
+        if (kmReferencia < 0) {
+            throw new RegraNegocioException("A quilometragem de referência não pode ser negativa.");
+        }
         if (dataInicio != null && dataFim != null && !dataFim.isAfter(dataInicio)) {
             throw new RegraNegocioException("A data de fim deve ser posterior ao início.");
+        }
+        // #3: veículo alugado só entra em manutenção na devolução
+        if (veiculos.getStatus(placa) == StatusVeiculo.ALUGADO) {
+            throw new VeiculoIndisponivelException("O veículo " + placa
+                    + " está alugado; registre a manutenção após a devolução.");
+        }
+        // #15: uma manutenção ativa por veículo
+        if (temManutencaoAtiva(placa)) {
+            throw new RegraNegocioException("O veículo " + placa + " já possui manutenção ativa.");
         }
         Manutencao m = new Manutencao(proximoId(), placa.toUpperCase(), motivo, tipo,
                 prioridade, kmReferencia, dataInicio, dataFim);
@@ -109,16 +143,38 @@ public class ManutencaoService implements ManutencaoPort {
                 PrioridadeManutencao.BAIXA, veiculos.getQuilometragem(placa), dataInicio, dataFim);
     }
 
-    /** Conclui uma manutenção (libera o veículo para DISPONIVEL). */
+    /** Inicia uma manutenção AGENDADA (#13); o veículo fica em MANUTENCAO. */
+    public Manutencao iniciar(long id) {
+        Manutencao m = buscarPorId(id);
+        if (m.getStatus() != StatusManutencao.AGENDADA) {
+            throw new RegraNegocioException("A manutenção " + id + " não está agendada (status "
+                    + m.getStatus() + ").");
+        }
+        // #6: não tira um veículo alugado das mãos do cliente
+        if (veiculos.getStatus(m.getPlaca()) == StatusVeiculo.ALUGADO) {
+            throw new VeiculoIndisponivelException("O veículo " + m.getPlaca()
+                    + " está alugado; a manutenção só pode começar após a devolução.");
+        }
+        filaEspera.remover(m);
+        filaPrioridade.remover(m);
+        m.setStatus(StatusManutencao.EM_ANDAMENTO);
+        veiculos.atualizarStatus(m.getPlaca(), StatusVeiculo.MANUTENCAO);
+        return m;
+    }
+
+    /** Conclui uma manutenção EM_ANDAMENTO (#13) e libera o veículo se não houver outra ativa (#5). */
     public Manutencao concluir(long id) {
         Manutencao m = buscarPorId(id);
         if (m.getStatus() == StatusManutencao.CONCLUIDA || m.getStatus() == StatusManutencao.CANCELADA) {
             throw new RegraNegocioException("A manutenção " + id + " já está finalizada.");
         }
+        if (m.getStatus() != StatusManutencao.EM_ANDAMENTO) {
+            throw new RegraNegocioException("A manutenção " + id + " ainda não foi iniciada.");
+        }
         m.setStatus(StatusManutencao.CONCLUIDA);
         filaEspera.remover(m);
         filaPrioridade.remover(m);
-        veiculos.atualizarStatus(m.getPlaca(), StatusVeiculo.DISPONIVEL);
+        liberarSeNaoHouverOutraAtiva(m);
         return m;
     }
 
@@ -127,13 +183,13 @@ public class ManutencaoService implements ManutencaoPort {
         if (m.getStatus() == StatusManutencao.CONCLUIDA) {
             throw new RegraNegocioException("Manutenção concluída não pode ser cancelada.");
         }
+        if (m.getStatus() == StatusManutencao.CANCELADA) {
+            throw new RegraNegocioException("A manutenção " + id + " já está cancelada.");
+        }
         m.setStatus(StatusManutencao.CANCELADA);
         filaEspera.remover(m);
         filaPrioridade.remover(m);
-        // libera o veículo apenas se não houver outra manutenção ativa
-        if (!existeOutraAtiva(m)) {
-            veiculos.atualizarStatus(m.getPlaca(), StatusVeiculo.DISPONIVEL);
-        }
+        liberarSeNaoHouverOutraAtiva(m);
         return m;
     }
 
@@ -142,12 +198,18 @@ public class ManutencaoService implements ManutencaoPort {
     /**
      * Varre a frota e enfileira (na fila de prioridade) os veículos cujo
      * quilometragem atingiu ou ultrapassou o limite e que não estejam já em
-     * manutenção. Não altera o status do veículo (identificação/passivo).
+     * manutenção, alugados ou com manutenção ativa (#6). Não altera o status
+     * do veículo (identificação/passivo).
      */
     public Lista<Manutencao> identificarNecessidades(VeiculoService frota, int limiteKm) {
+        Objects.requireNonNull(frota, "A frota é obrigatória.");
+        if (limiteKm <= 0) {
+            throw new IllegalArgumentException("O limite de km deve ser positivo.");
+        }
         Lista<Manutencao> identificados = new Lista<>();
         for (Veiculo v : frota.listar()) {
-            if (v.getStatus() == StatusVeiculo.MANUTENCAO) continue;
+            if (v.getStatus() == StatusVeiculo.MANUTENCAO || v.getStatus() == StatusVeiculo.ALUGADO) continue;
+            if (temManutencaoAtiva(v.getPlaca())) continue;
             int km = (int) Math.round(v.getQuilometragemAtual());
             if (km >= limiteKm) {
                 PrioridadeManutencao p = PrioridadeManutencao.aPartirDeKm(km, limiteKm);
@@ -194,14 +256,13 @@ public class ManutencaoService implements ManutencaoPort {
         return filaPrioridade.consultarFrente();
     }
 
-    /** Inicia o atendimento da próxima manutenção da fila de prioridade. */
+    /**
+     * Inicia o atendimento da próxima manutenção da fila de prioridade.
+     * Se o veículo estiver alugado, lança {@link VeiculoIndisponivelException}
+     * e a manutenção continua na fila (#6).
+     */
     public Manutencao atenderProximo() {
-        exigirFilaNaoVazia();
-        Manutencao m = filaPrioridade.desenfileirar();
-        filaEspera.remover(m);
-        m.setStatus(StatusManutencao.EM_ANDAMENTO);
-        veiculos.atualizarStatus(m.getPlaca(), StatusVeiculo.MANUTENCAO);
-        return m;
+        return iniciar(proximoDaFila().getId());
     }
 
     // ---- Interno ----
@@ -227,9 +288,17 @@ public class ManutencaoService implements ManutencaoPort {
         return proximoId[0]++;
     }
 
+    /** Libera o veículo apenas se ele estiver em MANUTENCAO e sem outra manutenção ativa (#5). */
+    private void liberarSeNaoHouverOutraAtiva(Manutencao finalizada) {
+        if (existeOutraAtiva(finalizada)) return;
+        if (veiculos.getStatus(finalizada.getPlaca()) == StatusVeiculo.MANUTENCAO) {
+            veiculos.atualizarStatus(finalizada.getPlaca(), StatusVeiculo.DISPONIVEL);
+        }
+    }
+
     private boolean existeOutraAtiva(Manutencao exceto) {
         for (Manutencao m : todos) {
-            if (m != exceto && m.estaAtiva()) return true;
+            if (m != exceto && m.estaAtiva() && m.getPlaca().equalsIgnoreCase(exceto.getPlaca())) return true;
         }
         return false;
     }

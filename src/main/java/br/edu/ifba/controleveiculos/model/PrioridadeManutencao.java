@@ -20,6 +20,9 @@ public enum PrioridadeManutencao {
     }
 
     public static PrioridadeManutencao aPartirDeKm(int kmPercorridos, int limiteManutencao) {
+        if (limiteManutencao <= 0) { // #35
+            throw new IllegalArgumentException("O limite de km para manutenção deve ser positivo.");
+        }
         if (kmPercorridos >= limiteManutencao) {
             return ALTA;
         }

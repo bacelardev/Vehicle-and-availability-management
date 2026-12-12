@@ -1,5 +1,6 @@
 package br.edu.ifba.controleveiculos.service;
 
+import br.edu.ifba.controleveiculos.model.Email;
 import br.edu.ifba.controleveiculos.model.PerfilUsuario;
 import br.edu.ifba.controleveiculos.model.Permissao;
 import br.edu.ifba.controleveiculos.model.Usuario;
@@ -21,6 +22,17 @@ public class ServicoUsuario {
         if (capacidade <= 0) throw new IllegalArgumentException("A capacidade deve ser positiva.");
         this.lista = new ListaUsuarios(capacidade);
         this.proximoId = 1;
+    }
+
+    /**
+     * Cria o primeiro administrador do sistema (#2). Só funciona com a lista
+     * vazia; depois disso, novos usuários exigem um solicitante com permissão.
+     */
+    public Usuario cadastrarAdministradorInicial(String nome, String email, String senha) {
+        if (!lista.estaVazia()) {
+            throw new IllegalStateException("O administrador inicial já foi cadastrado.");
+        }
+        return cadastrar(nome, email, senha, PerfilUsuario.ADMINISTRADOR);
     }
 
     public Usuario cadastrar(Usuario solicitante, String nome, String email, String senha, PerfilUsuario perfil) {
@@ -66,7 +78,9 @@ public class ServicoUsuario {
         }
     }
 
-    public Usuario cadastrar(String nome, String email, String senha, PerfilUsuario perfil) {
+    // #2: as operações abaixo não verificam permissão e por isso são privadas.
+
+    private Usuario cadastrar(String nome, String email, String senha, PerfilUsuario perfil) {
         validarObrigatorios(nome, email, senha, perfil);
         String emailLimpo = email.trim();
         if (lista.buscarPorEmail(emailLimpo) != null) {
@@ -86,7 +100,7 @@ public class ServicoUsuario {
         return null;
     }
 
-    public Usuario buscarPorId(int id) {
+    private Usuario buscarPorId(int id) {
         Usuario usuario = lista.buscarPorId(id);
         if (usuario == null) {
             throw new IllegalArgumentException("Usuário não encontrado.");
@@ -94,7 +108,7 @@ public class ServicoUsuario {
         return usuario;
     }
 
-    public Usuario[] listarTodos() {
+    private Usuario[] listarTodos() {
         Usuario[] copia = new Usuario[lista.quantidade()];
         for (int i = 0; i < copia.length; i++) {
             copia[i] = lista.selecionar(i);
@@ -102,7 +116,7 @@ public class ServicoUsuario {
         return copia;
     }
 
-    public Usuario alterarDados(int id, String nome, String email, String senha, PerfilUsuario perfil) {
+    private Usuario alterarDados(int id, String nome, String email, String senha, PerfilUsuario perfil) {
         Usuario usuario = buscarPorId(id);
         if (!usuario.isAtivo()) throw new IllegalStateException("Não é possível alterar usuário desativado.");
         if (senha != null && !senha.isBlank()) validarSenha(senha);
@@ -145,7 +159,7 @@ public class ServicoUsuario {
     }
 
     private void validarEmail(String email) {
-        if (!email.contains("@") || email.startsWith("@") || email.endsWith("@")) {
+        if (!Email.valido(email)) { // #20
             throw new IllegalArgumentException("E-mail inválido.");
         }
     }

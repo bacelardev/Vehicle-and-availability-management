@@ -1,6 +1,7 @@
 package br.edu.ifba.controleveiculos.service;
 
 import br.edu.ifba.controleveiculos.model.Aluguel;
+import br.edu.ifba.controleveiculos.model.Cpf;
 import br.edu.ifba.controleveiculos.model.DevolucaoResultado;
 import br.edu.ifba.controleveiculos.model.HistoricoAluguel;
 import br.edu.ifba.controleveiculos.model.ReservaInfo;
@@ -10,6 +11,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -37,12 +39,12 @@ public class AluguelService {
     public AluguelService(AluguelRepository repositorio, HistoricoAluguel historico,
                           VeiculoPort veiculos, ReservaPort reservas, ManutencaoPort manutencao,
                           Clock relogio) {
-        this.repositorio = repositorio;
-        this.historico = historico;
-        this.veiculos = veiculos;
-        this.reservas = reservas;
-        this.manutencao = manutencao;
-        this.relogio = relogio;
+        this.repositorio = Objects.requireNonNull(repositorio, "Repositório é obrigatório.");
+        this.historico = Objects.requireNonNull(historico, "Histórico é obrigatório.");
+        this.veiculos = Objects.requireNonNull(veiculos, "VeiculoPort é obrigatório.");
+        this.reservas = Objects.requireNonNull(reservas, "ReservaPort é obrigatório.");
+        this.manutencao = Objects.requireNonNull(manutencao, "ManutencaoPort é obrigatório.");
+        this.relogio = Objects.requireNonNull(relogio, "Relógio é obrigatório.");
     }
 
     /**
@@ -52,6 +54,12 @@ public class AluguelService {
      *                              reserva, pode ser null e usa-se o fim da reserva.
      */
     public Aluguel registrarRetirada(String placa, String clienteId, LocalDateTime dataPrevistaDevolucao) {
+        // #10 / C4: cliente identificado por CPF válido (guardado só com dígitos)
+        if (!Cpf.valido(clienteId)) {
+            throw new RegraNegocioException("CPF do cliente inválido: " + clienteId);
+        }
+        String cpf = Cpf.normalizar(clienteId);
+
         // GDV-60: identificar o veículo
         if (!veiculos.existe(placa)) {
             throw new RegraNegocioException("Veículo não encontrado: " + placa);
@@ -61,7 +69,7 @@ public class AluguelService {
         }
 
         // GDV-61: reserva relacionada, quando existir
-        Optional<ReservaInfo> reserva = reservas.buscarReservaAtiva(placa, clienteId);
+        Optional<ReservaInfo> reserva = reservas.buscarReservaAtiva(placa, cpf);
 
         // GDV-64 / GDV-65: validar disponibilidade e impedir retirada indisponível
         StatusVeiculo status = veiculos.getStatus(placa);
@@ -82,11 +90,21 @@ public class AluguelService {
         if (!prevista.isAfter(agora)) {
             throw new RegraNegocioException("A data prevista de devolução deve ser posterior à retirada.");
         }
+        // #9: o período de uso não pode invadir manutenção agendada (RN03) nem reserva de outro cliente (RN02)
+        if (manutencao.temManutencaoAtivaNoPeriodo(placa, agora, prevista)) {
+            throw new VeiculoIndisponivelException("Retirada negada: o veículo " + placa
+                    + " tem manutenção agendada antes da devolução prevista.");
+        }
+        long reservaPropria = reserva.map(ReservaInfo::getId).orElse(-1L);
+        if (reservas.existeOutraReservaAtivaNoPeriodo(placa, agora, prevista, reservaPropria)) {
+            throw new VeiculoIndisponivelException("Retirada negada: o período até " + prevista
+                    + " invade a reserva de outro cliente para o veículo " + placa + ".");
+        }
 
         // GDV-59 / 62 / 67: registrar retirada, data/hora e início do período de utilização
         int kmInicial = veiculos.getQuilometragem(placa);
         Long reservaId = reserva.map(ReservaInfo::getId).orElse(null);
-        Aluguel aluguel = new Aluguel(repositorio.gerarId(), placa.toUpperCase(), clienteId, reservaId,
+        Aluguel aluguel = new Aluguel(repositorio.gerarId(), placa.toUpperCase(), cpf, reservaId,
                 agora, kmInicial, prevista);
         repositorio.salvar(aluguel);
 
@@ -108,6 +126,9 @@ public class AluguelService {
      * para novas reservas.
      */
     public DevolucaoResultado registrarDevolucao(String placa, int kmDevolucao, String observacoes) {
+        if (placa == null || placa.isBlank()) {
+            throw new RegraNegocioException("A placa é obrigatória.");
+        }
         // GDV-70: identificar o veículo em utilização
         Aluguel aluguel = repositorio.buscarEmAndamentoPorPlaca(placa)
                 .orElseThrow(() -> new RegraNegocioException(
@@ -133,6 +154,9 @@ public class AluguelService {
             manutencao.encaminharParaManutencao(placa,
                     "Necessidade identificada na devolução (" + kmDevolucao + " km).");
             veiculos.atualizarStatus(placa, StatusVeiculo.MANUTENCAO);
+        } else if (manutencao.temManutencaoAtiva(placa)) {
+            // #3: manutenção ativa continua bloqueando o veículo (RN03)
+            veiculos.atualizarStatus(placa, StatusVeiculo.MANUTENCAO);
         } else {
             veiculos.atualizarStatus(placa, StatusVeiculo.DISPONIVEL);
         }
@@ -149,6 +173,6 @@ public class AluguelService {
     }
 
     public List<Aluguel> consultarHistoricoPorCliente(String clienteId) {
-        return historico.consultarPorCliente(clienteId);
+        return historico.consultarPorCliente(Cpf.normalizar(clienteId));
     }
 }
