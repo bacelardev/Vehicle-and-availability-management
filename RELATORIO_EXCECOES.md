@@ -160,7 +160,52 @@ Para cada uma, é preciso decidir entre ajustar o teste ou manter uma sobrecarga
 
 ## 7. Status dos achados
 
-| Achado | Status | Commit |
-|---|---|---|
-| C1–C5 | ⏳ Pendente | — |
-| #1–#36 | ⏳ Pendente | — |
+Legenda: ✅ Corrigido · ⏳ Pendente · ➖ Não aplicável / observação.
+
+Pré-requisito: o `pom.xml` começava com uma quebra de linha antes de `<?xml`, e
+o Maven recusava o arquivo ("Non-parseable POM"). Corrigido em `fd3ba66` para
+permitir rodar `mvn test`.
+
+| Achado | Etapa | Status | Commit | Teste que cobre |
+|---|---|---|---|---|
+| C1 | 1 | ✅ Corrigido | `fd32002` | `ModelValidacaoTest.historicoCompletoNaoLancaClassCast` |
+| C2 | 5 | ⏳ Pendente | — | — |
+| C3 | 5 | ⏳ Pendente | — | — |
+| C4 | 5 | ⏳ Pendente | — | — |
+| C5 | 5 | ⏳ Pendente | — | — |
+| #1 | 4 | ⏳ Pendente | — | — |
+| #2 | 4 | ⏳ Pendente | — | — |
+| #3 | 4 | ⏳ Pendente | — | — |
+| #4 | 4 | ⏳ Pendente | — | — |
+| #5 | 4 | ⏳ Pendente | — | — |
+| #6 | 4 | ⏳ Pendente | — | — |
+| #7 | 2 | ⏳ Pendente | — | — |
+| #8 | 2/4 | ⏳ Pendente | — | — |
+| #9 | 4 | ⏳ Pendente | — | — |
+| #10 | 4 | ⏳ Pendente | — | — |
+| #11 | 4 | ⏳ Pendente | — | — |
+| #12 | 4 | ⏳ Pendente | — | — |
+| #13 | 4 | ⏳ Pendente | — | — |
+| #14 | 2 | ⏳ Pendente | — | — |
+| #15 | 4 | ⏳ Pendente | — | — |
+| #16 | 4 | ⏳ Pendente | — | — |
+| #17 | 2 | ⏳ Pendente | — | — |
+| #18 | 4 | ⏳ Pendente | — | — |
+| #19 | 2 | ⏳ Pendente | — | — |
+| #20 | 4 | ⏳ Pendente | — | — |
+| #21 | 4 | ⏳ Pendente | — | — |
+| #22 | 2 | ⏳ Pendente | — | — |
+| #23 | 2 | ⏳ Pendente | — | — |
+| #24 | 2 | ⏳ Pendente | — | — |
+| #25 | 2 | ⏳ Pendente | — | — |
+| #26 | 2 | ⏳ Pendente | — | — |
+| #27 | 5 | ⏳ Pendente | — | — |
+| #28 | 5 | ⏳ Pendente | — | — |
+| #29 | 3 | ⏳ Pendente | — | — |
+| #30 | 3 | ⏳ Pendente | — | — |
+| #31 | 3 | ⏳ Pendente | — | — |
+| #32 | 3 | ⏳ Pendente | — | — |
+| #33 | 4 | ⏳ Pendente | — | — |
+| #34 | 4 | ⏳ Pendente | — | — |
+| #35 | 4 | ⏳ Pendente | — | — |
+| #36 | 4 | ⏳ Pendente | — | — |
