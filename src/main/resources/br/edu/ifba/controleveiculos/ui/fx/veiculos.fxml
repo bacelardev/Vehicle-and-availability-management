@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifba.controleveiculos.ui.fx.controller.VeiculosController" spacing="12">
+    <Label text="Veículos" styleClass="titulo-tela"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="secao">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Ordenar por" styleClass="rotulo-campo"/>
+                <ComboBox fx:id="criterio" prefWidth="230"/>
+                <Button text="Ordenar" onAction="#ordenar" styleClass="botao-secundario"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="botaoRemover" text="Remover selecionado" onAction="#remover" styleClass="botao-perigo"/>
+            </HBox>
+            <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colPlaca" text="Placa" prefWidth="85" sortable="false"/>
+                    <TableColumn fx:id="colMarca" text="Marca" prefWidth="95" sortable="false"/>
+                    <TableColumn fx:id="colModelo" text="Modelo" prefWidth="100" sortable="false"/>
+                    <TableColumn fx:id="colAno" text="Ano" prefWidth="55" sortable="false"/>
+                    <TableColumn fx:id="colCategoria" text="Categoria" prefWidth="90" sortable="false"/>
+                    <TableColumn fx:id="colKm" text="Km" prefWidth="85" sortable="false"/>
+                    <TableColumn fx:id="colDiaria" text="Diária" prefWidth="90" sortable="false"/>
+                    <TableColumn fx:id="colStatus" text="Status" prefWidth="105" sortable="false"/>
+                </columns>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+            </TableView>
+            <Label fx:id="mensagem" wrapText="true" styleClass="mensagem-sucesso"/>
+        </VBox>
+        <VBox fx:id="formulario" spacing="6" prefWidth="270" minWidth="250" styleClass="secao">
+            <Label text="Cadastrar veículo" styleClass="titulo-secao"/>
+            <Label text="Placa (ABC1234 ou ABC1D23)" styleClass="rotulo-campo"/>
+            <TextField fx:id="placa"/>
+            <Label text="Marca" styleClass="rotulo-campo"/>
+            <TextField fx:id="marca"/>
+            <Label text="Modelo" styleClass="rotulo-campo"/>
+            <TextField fx:id="modelo"/>
+            <HBox spacing="8">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="Ano" styleClass="rotulo-campo"/>
+                    <TextField fx:id="ano"/>
+                </VBox>
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="Passageiros" styleClass="rotulo-campo"/>
+                    <TextField fx:id="capacidade"/>
+                </VBox>
+            </HBox>
+            <HBox spacing="8">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="Diária (R$)" styleClass="rotulo-campo"/>
+                    <TextField fx:id="diaria"/>
+                </VBox>
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="Km atual" styleClass="rotulo-campo"/>
+                    <TextField fx:id="km"/>
+                </VBox>
+            </HBox>
+            <Label text="Categoria" styleClass="rotulo-campo"/>
+            <HBox spacing="6">
+                <ComboBox fx:id="categoria" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button text="Nova…" onAction="#novaCategoria" styleClass="botao-secundario"/>
+            </HBox>
+            <Region minHeight="6"/>
+            <Button fx:id="botaoCadastrar" text="Cadastrar veículo" onAction="#cadastrar"
+                    styleClass="botao-primario" maxWidth="Infinity"/>
+        </VBox>
+    </HBox>
+</VBox>
