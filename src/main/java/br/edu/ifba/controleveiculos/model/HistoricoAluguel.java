@@ -3,7 +3,6 @@ package br.edu.ifba.controleveiculos.model;
 import br.edu.ifba.controleveiculos.structures.Lista;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -22,14 +21,20 @@ public class HistoricoAluguel {
         registros.adicionar(aluguel);
     }
 
+    /**
+     * Copia os registros iterando a lista (C1): {@code Lista.toArray()} devolve
+     * um {@code Object[]} e não pode ser atribuído a {@code Aluguel[]}.
+     */
     public List<Aluguel> listarTodos() {
-        return new ArrayList<>(Arrays.asList(registros.toArray()));
+        List<Aluguel> copia = new ArrayList<>();
+        for (Aluguel a : registros) copia.add(a);
+        return copia;
     }
 
     public List<Aluguel> listarMaisRecentesPrimeiro() {
-        Aluguel[] arr = registros.toArray();
-        Arrays.sort(arr, 0, registros.tamanho(), Comparator.comparing(Aluguel::getDataDevolucao).reversed());
-        return new ArrayList<>(Arrays.asList(arr));
+        List<Aluguel> copia = listarTodos();
+        copia.sort(Comparator.comparing(Aluguel::getDataDevolucao).reversed());
+        return copia;
     }
 
     public List<Aluguel> consultarPorPlaca(String placa) {
