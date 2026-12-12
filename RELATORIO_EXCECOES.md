@@ -169,10 +169,10 @@ permitir rodar `mvn test`.
 | Achado | Etapa | Status | Commit | Teste que cobre |
 |---|---|---|---|---|
 | C1 | 1 | ✅ Corrigido | `fd32002` | `ModelValidacaoTest.historicoCompletoNaoLancaClassCast` |
-| C2 | 5 | ⏳ Pendente | — | — |
-| C3 | 5 | ⏳ Pendente | — | — |
+| C2 | 5 | ✅ Corrigido (ConsoleMenu.executarProtegido + capturas nas telas) | `776e3b6` | teste de fumaça do console; testes na etapa 6 |
+| C3 | 5 | ✅ Corrigido (System.exit(0) com mensagem: só lançar entraria em laço no catch central) | `776e3b6` | teste de fumaça (stdin encerrado → código 0, sem stack trace) |
 | C4 | 5 | ✅ Corrigido junto com #10 (validação de CPF nos serviços) | `894c6b1` | testes na etapa 6 |
-| C5 | 5 | ⏳ Pendente | — | — |
+| C5 | 5 | ✅ Corrigido (Enter vazio no nome cancela) | `776e3b6` | teste de fumaça (e-mail inválido → pede de novo) |
 | #1 | 4 | ✅ Corrigido (ordenar exige CONSULTAR_VEICULOS; remover exige EDITAR_VEICULO) | `894c6b1` | `ServicosRegrasTest.atendenteNaoCadastraVeiculo`, `atendenteNaoRemoveVeiculo`, `atendenteOrdenaMasAdminRemove` |
 | #2 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.alterarDadosSemSolicitanteNaoEPublico`, `adminInicialSoUmaVez` |
 | #3 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.naoBloqueiaManutencaoDeVeiculoAlugado` |
@@ -199,8 +199,8 @@ permitir rodar `mvn test`.
 | #24 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
 | #25 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
 | #26 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #27 | 5 | ⏳ Pendente | — | — |
-| #28 | 5 | ⏳ Pendente | — | — |
+| #27 | 5 | ✅ Corrigido | `776e3b6` | testes na etapa 6 |
+| #28 | 5 | ✅ Corrigido | `776e3b6` | testes na etapa 6 |
 | #29 | 3 | ✅ Corrigido | `bb8f3cd` | `EstruturasTest.filaVaziaLanca`, `filaRejeitaNull` |
 | #30 | 3 | ✅ Corrigido (atenderProximo agora lança RegraNegocioException com a fila vazia) | `bb8f3cd` | `EstruturasTest.filaPrioridadeVaziaLanca`, `filaRejeitaNull` |
 | #31 | 3 | ✅ Corrigido | `bb8f3cd` | `EstruturasTest.listaRejeitaNull` |
