@@ -160,7 +160,8 @@ public class ReservaService implements ReservaPort {
         return copia;
     }
 
-    private boolean existeReservaAtiva(String placa) {
+    @Override
+    public boolean existeReservaAtiva(String placa) {
         for (Reserva r : reservas) {
             if (r.estaAtiva() && r.getPlaca().equalsIgnoreCase(placa)) return true;
         }

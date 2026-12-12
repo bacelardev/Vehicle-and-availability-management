@@ -30,4 +30,7 @@ public interface ReservaPort {
      */
     boolean existeOutraReservaAtivaNoPeriodo(String placa, LocalDateTime inicio, LocalDateTime fim,
                                              long reservaIgnorada);
+
+    /** Há alguma reserva ativa (presente ou futura) para a placa? Define se o veículo volta como RESERVADO. */
+    boolean existeReservaAtiva(String placa);
 }

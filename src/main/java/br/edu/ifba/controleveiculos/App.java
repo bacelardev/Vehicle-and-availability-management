@@ -30,6 +30,7 @@ public final class App {
         VeiculoService veiculos = new VeiculoService();
         ManutencaoService manutencao = new ManutencaoService(veiculos);
         ReservaService reservas = new ReservaService(veiculos, manutencao);
+        manutencao.conectarReservas(reservas);
         DisponibilidadeService disponibilidade = new DisponibilidadeService(veiculos, reservas, manutencao);
         AluguelService alugueis = new AluguelService(new AluguelRepository(),
                 new br.edu.ifba.controleveiculos.model.HistoricoAluguel(),

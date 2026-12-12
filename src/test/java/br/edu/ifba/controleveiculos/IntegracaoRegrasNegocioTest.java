@@ -26,7 +26,8 @@ class IntegracaoRegrasNegocioTest {
         final VeiculoService veiculos = new VeiculoService();
         final ManutencaoService manutencao = new ManutencaoService(veiculos);
         final ReservaService reservas = new ReservaService(veiculos, manutencao, RELOGIO);
-        Cenario() { veiculos.cadastrar(admin, "ABC1234", "Marca", "Modelo", 2024, 100,
+        Cenario() { manutencao.conectarReservas(reservas);
+            veiculos.cadastrar(admin, "ABC1234", "Marca", "Modelo", 2024, 100,
                 categoria, 5, 1200); }
     }
 

@@ -28,6 +28,7 @@ class ServicosRegrasTest {
         final LocalDateTime agora = LocalDateTime.now();
 
         Frota() {
+            manutencao.conectarReservas(reservas);
             veiculos.cadastrar(admin, "ABC1234", "Marca", "Modelo", 2024, 100, categoria, 5, 1000);
             veiculos.cadastrar(admin, "XYZ9999", "Marca", "Outro", 2024, 100, categoria, 5, 1000);
         }
@@ -333,5 +334,51 @@ class ServicosRegrasTest {
         assertEquals(1000.4, f.veiculos.buscarObrigatorio("DEF5678").getQuilometragemAtual());
         f.veiculos.atualizarQuilometragem("DEF5678", 1050);
         assertEquals(1050, f.veiculos.buscarObrigatorio("DEF5678").getQuilometragemAtual());
+    }
+
+    // A3a: devolução respeita reservas futuras
+    @Test void devolucaoComReservaFuturaDeixaReservado() {
+        Frota f = new Frota();
+        f.reservas.reservar("ABC1234", CPF_A, f.agora.plusHours(1), f.agora.plusDays(1));
+        f.reservas.reservar("ABC1234", CPF_B, f.agora.plusDays(5), f.agora.plusDays(6));
+        f.alugueis.registrarRetirada("ABC1234", CPF_A, null);
+        f.alugueis.registrarDevolucao("ABC1234", 1100);
+        assertEquals(StatusVeiculo.RESERVADO, f.veiculos.getStatus("ABC1234"));
+    }
+
+    @Test void devolucaoSemReservaDeixaDisponivel() {
+        Frota f = new Frota();
+        f.alugueis.registrarRetirada("ABC1234", CPF_A, f.agora.plusDays(1));
+        f.alugueis.registrarDevolucao("ABC1234", 1100);
+        assertEquals(StatusVeiculo.DISPONIVEL, f.veiculos.getStatus("ABC1234"));
+    }
+
+    // A3b: fim da manutenção restaura RESERVADO se houver reserva ativa
+    @Test void concluirManutencaoRestauraReservado() {
+        Frota f = new Frota();
+        f.reservas.reservar("ABC1234", CPF_A, f.agora.plusDays(3), f.agora.plusDays(4));
+        Manutencao m = f.manutencao.registrarManutencao("ABC1234", "Revisão", TipoManutencao.PREVENTIVA,
+                PrioridadeManutencao.BAIXA, 1000, null, null);
+        f.manutencao.iniciar(m.getId());
+        f.manutencao.concluir(m.getId());
+        assertEquals(StatusVeiculo.RESERVADO, f.veiculos.getStatus("ABC1234"));
+    }
+
+    @Test void cancelarManutencaoRestauraReservado() {
+        Frota f = new Frota();
+        f.reservas.reservar("ABC1234", CPF_A, f.agora.plusDays(3), f.agora.plusDays(4));
+        Manutencao m = f.manutencao.registrarManutencao("ABC1234", "Revisão", TipoManutencao.PREVENTIVA,
+                PrioridadeManutencao.BAIXA, 1000, null, null);
+        f.manutencao.cancelar(m.getId());
+        assertEquals(StatusVeiculo.RESERVADO, f.veiculos.getStatus("ABC1234"));
+    }
+
+    @Test void concluirManutencaoSemReservaRestauraDisponivel() {
+        Frota f = new Frota();
+        Manutencao m = f.manutencao.registrarManutencao("ABC1234", "Revisão", TipoManutencao.PREVENTIVA,
+                PrioridadeManutencao.BAIXA, 1000, null, null);
+        f.manutencao.iniciar(m.getId());
+        f.manutencao.concluir(m.getId());
+        assertEquals(StatusVeiculo.DISPONIVEL, f.veiculos.getStatus("ABC1234"));
     }
 }

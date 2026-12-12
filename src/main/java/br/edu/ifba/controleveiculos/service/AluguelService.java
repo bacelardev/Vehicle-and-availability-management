@@ -157,6 +157,9 @@ public class AluguelService {
         } else if (manutencao.temManutencaoAtiva(placa)) {
             // #3: manutenção ativa continua bloqueando o veículo (RN03)
             veiculos.atualizarStatus(placa, StatusVeiculo.MANUTENCAO);
+        } else if (reservas.existeReservaAtiva(placa)) {
+            // A3a: reserva futura de outro cliente mantém o veículo reservado
+            veiculos.atualizarStatus(placa, StatusVeiculo.RESERVADO);
         } else {
             veiculos.atualizarStatus(placa, StatusVeiculo.DISPONIVEL);
         }

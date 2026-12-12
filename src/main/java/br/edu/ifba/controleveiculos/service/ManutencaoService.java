@@ -37,9 +37,18 @@ public class ManutencaoService implements ManutencaoPort {
     private final FilaPrioridade<Manutencao> filaPrioridade = new FilaPrioridade<>();
     private final long[] proximoId = {1};
     private int limiteKmManutencao = 10000;
+    private ReservaPort reservas;
 
     public ManutencaoService(VeiculoPort veiculos) {
         this.veiculos = Objects.requireNonNull(veiculos, "VeiculoPort é obrigatório.");
+    }
+
+    /**
+     * Liga o módulo de reservas (injeção por setter, pois o ReservaService já
+     * depende deste serviço). Sem ele, o fim da manutenção sempre libera como DISPONIVEL.
+     */
+    public void conectarReservas(ReservaPort reservas) {
+        this.reservas = Objects.requireNonNull(reservas, "ReservaPort é obrigatório.");
     }
 
     public int getLimiteKmManutencao() {
@@ -288,11 +297,16 @@ public class ManutencaoService implements ManutencaoPort {
         return proximoId[0]++;
     }
 
-    /** Libera o veículo apenas se ele estiver em MANUTENCAO e sem outra manutenção ativa (#5). */
+    /**
+     * Libera o veículo apenas se ele estiver em MANUTENCAO e sem outra manutenção ativa (#5):
+     * volta RESERVADO se houver reserva ativa (A3b), senão DISPONIVEL.
+     */
     private void liberarSeNaoHouverOutraAtiva(Manutencao finalizada) {
         if (existeOutraAtiva(finalizada)) return;
-        if (veiculos.getStatus(finalizada.getPlaca()) == StatusVeiculo.MANUTENCAO) {
-            veiculos.atualizarStatus(finalizada.getPlaca(), StatusVeiculo.DISPONIVEL);
+        String placa = finalizada.getPlaca();
+        if (veiculos.getStatus(placa) == StatusVeiculo.MANUTENCAO) {
+            boolean reservado = reservas != null && reservas.existeReservaAtiva(placa);
+            veiculos.atualizarStatus(placa, reservado ? StatusVeiculo.RESERVADO : StatusVeiculo.DISPONIVEL);
         }
     }
 
