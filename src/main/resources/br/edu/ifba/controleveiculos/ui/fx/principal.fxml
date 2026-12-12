@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.edu.ifba.controleveiculos.ui.fx.controller.PrincipalController">
+    <top>
+        <HBox styleClass="barra-topo" alignment="CENTER_LEFT" spacing="12">
+            <Label text="Controle de Veículos e Disponibilidade" styleClass="titulo-app"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="usuarioLogado" styleClass="usuario-logado"/>
+            <Button fx:id="botaoSair" text="Sair" onAction="#sair" styleClass="botao-sair"/>
+            <padding><Insets top="10" right="16" bottom="10" left="16"/></padding>
+        </HBox>
+    </top>
+    <left>
+        <VBox fx:id="menu" styleClass="menu-lateral" spacing="4" prefWidth="190">
+            <padding><Insets top="16" right="10" bottom="16" left="10"/></padding>
+        </VBox>
+    </left>
+    <center>
+        <StackPane fx:id="conteudo" styleClass="conteudo"/>
+    </center>
+</BorderPane>

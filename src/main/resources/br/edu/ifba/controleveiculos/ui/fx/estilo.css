@@ -1,0 +1,102 @@
+/* Paleta neutra azul/cinza do Controle de Veículos e Disponibilidade */
+.root {
+    -cor-primaria: #1f5fa8;
+    -cor-primaria-escura: #174a84;
+    -cor-lateral: #16324f;
+    -cor-lateral-ativa: #24507d;
+    -cor-fundo: #f3f5f8;
+    -cor-borda: #d5dbe3;
+    -cor-texto: #1f2933;
+    -cor-texto-suave: #5f6b7a;
+    -cor-perigo: #c0392b;
+    -cor-perigo-escura: #992d22;
+    -cor-sucesso: #1e7e45;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -cor-texto;
+    -fx-background-color: -cor-fundo;
+}
+
+/* ---- Acesso (login e configuração inicial) ---- */
+.fundo-acesso { -fx-background-color: linear-gradient(to bottom right, #16324f, #1f5fa8); }
+.cartao-acesso {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 18, 0.2, 0, 4);
+}
+.titulo-acesso { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -cor-lateral; }
+.subtitulo { -fx-text-fill: -cor-texto-suave; }
+
+/* ---- Barra superior e menu lateral ---- */
+.barra-topo { -fx-background-color: white; -fx-border-color: transparent transparent -cor-borda transparent; }
+.titulo-app { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -cor-lateral; }
+.usuario-logado { -fx-text-fill: -cor-texto-suave; }
+.menu-lateral { -fx-background-color: -cor-lateral; }
+.item-menu {
+    -fx-background-color: transparent;
+    -fx-text-fill: #dce6f2;
+    -fx-alignment: center-left;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+.item-menu:hover { -fx-background-color: -cor-lateral-ativa; }
+.item-menu:selected { -fx-background-color: -cor-primaria; -fx-text-fill: white; -fx-font-weight: bold; }
+.conteudo { -fx-padding: 18; }
+
+/* ---- Telas ---- */
+.titulo-tela { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -cor-lateral; }
+.secao {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -cor-borda;
+    -fx-border-radius: 8;
+    -fx-padding: 14;
+}
+.titulo-secao { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -cor-texto; }
+.rotulo-campo { -fx-text-fill: -cor-texto-suave; }
+.mensagem-erro { -fx-text-fill: -cor-perigo; }
+.mensagem-sucesso { -fx-text-fill: -cor-sucesso; }
+.dica { -fx-text-fill: -cor-texto-suave; -fx-font-size: 12px; }
+
+/* ---- Cartões do dashboard ---- */
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: -cor-borda;
+    -fx-border-radius: 10;
+    -fx-padding: 16 20 16 20;
+    -fx-min-width: 180;
+}
+.card-titulo { -fx-text-fill: -cor-texto-suave; }
+.card-valor { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -cor-primaria; }
+.card-disponivel .card-valor { -fx-text-fill: -cor-sucesso; }
+.card-alerta .card-valor { -fx-text-fill: #b9770e; }
+.card-perigo .card-valor { -fx-text-fill: -cor-perigo; }
+
+/* ---- Botões ---- */
+.button { -fx-background-radius: 6; -fx-padding: 7 14 7 14; -fx-cursor: hand; }
+.botao-primario { -fx-background-color: -cor-primaria; -fx-text-fill: white; -fx-font-weight: bold; }
+.botao-primario:hover { -fx-background-color: -cor-primaria-escura; }
+.botao-secundario {
+    -fx-background-color: white;
+    -fx-text-fill: -cor-primaria;
+    -fx-border-color: -cor-primaria;
+    -fx-border-radius: 6;
+}
+.botao-secundario:hover { -fx-background-color: #e8f0fa; }
+.botao-perigo { -fx-background-color: -cor-perigo; -fx-text-fill: white; -fx-font-weight: bold; }
+.botao-perigo:hover { -fx-background-color: -cor-perigo-escura; }
+.botao-sair {
+    -fx-background-color: transparent;
+    -fx-text-fill: -cor-perigo;
+    -fx-border-color: -cor-perigo;
+    -fx-border-radius: 6;
+}
+.button:disabled { -fx-opacity: 0.45; }
+
+/* ---- Tabelas ---- */
+.table-view { -fx-background-color: white; -fx-border-color: -cor-borda; }
+.table-view .column-header { -fx-background-color: #e9eef4; }
+.table-row-cell:selected { -fx-background-color: -cor-primaria; }
+.tab-pane .tab:selected .tab-label { -fx-text-fill: -cor-primaria; -fx-font-weight: bold; }

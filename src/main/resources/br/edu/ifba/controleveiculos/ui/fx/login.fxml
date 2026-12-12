@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="br.edu.ifba.controleveiculos.ui.fx.controller.LoginController"
+           styleClass="fundo-acesso">
+    <VBox styleClass="cartao-acesso" spacing="12" maxWidth="380" maxHeight="-Infinity">
+        <Label text="Controle de Veículos" styleClass="titulo-acesso"/>
+        <Label text="Entre com seu e-mail e senha" styleClass="subtitulo"/>
+        <Label text="E-mail"/>
+        <TextField fx:id="email" promptText="voce@empresa.com"/>
+        <Label text="Senha"/>
+        <PasswordField fx:id="senha"/>
+        <Label fx:id="mensagem" wrapText="true" styleClass="mensagem-erro"/>
+        <Button fx:id="botaoEntrar" text="Entrar" defaultButton="true" onAction="#entrar"
+                styleClass="botao-primario" maxWidth="Infinity"/>
+        <padding><Insets top="28" right="32" bottom="28" left="32"/></padding>
+    </VBox>
+</StackPane>

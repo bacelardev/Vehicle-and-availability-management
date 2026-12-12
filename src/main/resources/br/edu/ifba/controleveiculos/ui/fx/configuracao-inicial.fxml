@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="br.edu.ifba.controleveiculos.ui.fx.controller.ConfiguracaoInicialController"
+           styleClass="fundo-acesso">
+    <VBox styleClass="cartao-acesso" spacing="10" maxWidth="420" maxHeight="-Infinity">
+        <Label text="Configuração inicial" styleClass="titulo-acesso"/>
+        <Label text="Nenhum usuário cadastrado. Crie a conta do administrador." wrapText="true"
+               styleClass="subtitulo"/>
+        <Label text="Nome"/>
+        <TextField fx:id="nome"/>
+        <Label text="E-mail"/>
+        <TextField fx:id="email"/>
+        <Label text="Senha (mínimo 6 caracteres)"/>
+        <PasswordField fx:id="senha"/>
+        <Label text="Confirme a senha"/>
+        <PasswordField fx:id="confirmacao"/>
+        <HBox spacing="8" alignment="CENTER_RIGHT">
+            <Button text="Cancelar" cancelButton="true" onAction="#cancelar" styleClass="botao-secundario"/>
+            <Button text="Criar administrador" defaultButton="true" onAction="#criar" styleClass="botao-primario"/>
+        </HBox>
+        <padding><Insets top="28" right="32" bottom="28" left="32"/></padding>
+    </VBox>
+</StackPane>
