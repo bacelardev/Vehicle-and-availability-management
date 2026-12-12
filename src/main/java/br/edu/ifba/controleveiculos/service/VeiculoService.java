@@ -53,18 +53,27 @@ public class VeiculoService implements VeiculoPort {
         buscarObrigatorio(placa).setStatus(novoStatus);
     }
 
-    /** O hodômetro só avança (#8); a fração de km é tolerada, como no model. */
+    /**
+     * O hodômetro só avança (#8). Como os aluguéis trabalham com km inteiro
+     * (ver {@link #getQuilometragem}), a km atual é arredondada ANTES da
+     * comparação: nova &lt; atual arredondada lança {@link RegraNegocioException}.
+     * Se a nova km for igual ao arredondamento mas menor que o valor fracionário
+     * guardado, o valor guardado é mantido (o hodômetro nunca recua).
+     */
     @Override
     public void atualizarQuilometragem(String placa, int novaQuilometragem) {
         Veiculo v = buscarObrigatorio(placa);
         if (novaQuilometragem < 0) {
             throw new RegraNegocioException("Quilometragem não pode ser negativa.");
         }
-        if (novaQuilometragem < Math.floor(v.getQuilometragemAtual())) {
+        long atualArredondada = Math.round(v.getQuilometragemAtual());
+        if (novaQuilometragem < atualArredondada) {
             throw new RegraNegocioException("A quilometragem não pode diminuir: atual "
-                    + v.getQuilometragemAtual() + " km, informada " + novaQuilometragem + " km.");
+                    + atualArredondada + " km, informada " + novaQuilometragem + " km.");
         }
-        v.setQuilometragemAtual(novaQuilometragem);
+        if (novaQuilometragem > v.getQuilometragemAtual()) {
+            v.setQuilometragemAtual(novaQuilometragem);
+        }
     }
 
     // ---- RN01: cadastro com checagem de placa única ----

@@ -103,13 +103,10 @@ public class Veiculo {
         return quilometragemAtual;
     }
 
-    /**
-     * O hodômetro só avança (#8). A fração de km é tolerada porque aluguéis
-     * registram a quilometragem como inteiro arredondado.
-     */
+    /** O hodômetro só avança (#8): valor menor que o atual é recusado. */
     public void setQuilometragemAtual(double quilometragemAtual) {
         exigirNaoNegativo(quilometragemAtual, "A quilometragem");
-        if (quilometragemAtual < Math.floor(this.quilometragemAtual)) {
+        if (quilometragemAtual < this.quilometragemAtual) {
             throw new IllegalArgumentException("A quilometragem não pode diminuir (atual: "
                     + this.quilometragemAtual + " km).");
         }

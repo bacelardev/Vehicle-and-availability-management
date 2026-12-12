@@ -162,4 +162,12 @@ class ModelValidacaoTest {
     @Test void limiteKmZeroLancaNaPrioridade() {
         assertThrows(IllegalArgumentException.class, () -> PrioridadeManutencao.aPartirDeKm(5, 0));
     }
+
+    // A1: sem tolerância de 1 km no model
+    @Test void hodometroNaoAceitaFracaoMenor() {
+        Veiculo v = new Veiculo(1, "ABC1234", "Marca", "Modelo", 2024, 100,
+                new Categoria(1, "Sedan", ""), 5, 1000.7);
+        assertThrows(IllegalArgumentException.class, () -> v.setQuilometragemAtual(1000.2));
+        assertEquals(1000.7, v.getQuilometragemAtual());
+    }
 }

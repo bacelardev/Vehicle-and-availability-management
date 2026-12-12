@@ -317,4 +317,21 @@ class ServicosRegrasTest {
         assertThrows(NullPointerException.class, () -> new AluguelService(new AluguelRepository(), null,
                 f.veiculos, f.reservas, f.manutencao));
     }
+
+    // A1: o serviço arredonda a km atual antes de comparar
+    @Test void hodometroComparaComKmArredondada() {
+        Frota f = new Frota();
+        f.veiculos.cadastrar(f.admin, "DEF5678", "M", "X", 2024, 100, f.categoria, 5, 1000.7);
+        assertThrows(RegraNegocioException.class, () -> f.veiculos.atualizarQuilometragem("DEF5678", 1000));
+        assertEquals(1000.7, f.veiculos.buscarObrigatorio("DEF5678").getQuilometragemAtual());
+    }
+
+    @Test void hodometroAceitaKmIgualAoArredondamento() {
+        Frota f = new Frota();
+        f.veiculos.cadastrar(f.admin, "DEF5678", "M", "X", 2024, 100, f.categoria, 5, 1000.4);
+        assertDoesNotThrow(() -> f.veiculos.atualizarQuilometragem("DEF5678", 1000));
+        assertEquals(1000.4, f.veiculos.buscarObrigatorio("DEF5678").getQuilometragemAtual());
+        f.veiculos.atualizarQuilometragem("DEF5678", 1050);
+        assertEquals(1050, f.veiculos.buscarObrigatorio("DEF5678").getQuilometragemAtual());
+    }
 }
