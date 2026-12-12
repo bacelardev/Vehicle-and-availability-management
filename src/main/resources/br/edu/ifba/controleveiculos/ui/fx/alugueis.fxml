@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import br.edu.ifba.controleveiculos.ui.fx.CampoDataHora?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifba.controleveiculos.ui.fx.controller.AlugueisController" spacing="12">
+    <Label text="Aluguéis" styleClass="titulo-tela"/>
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab fx:id="abaRetirada" text="Retirada">
+            <VBox spacing="8" styleClass="secao">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="Registrar retirada" styleClass="titulo-secao"/>
+                <FlowPane hgap="16" vgap="8" alignment="BOTTOM_LEFT">
+                    <VBox spacing="4">
+                        <Label text="Placa" styleClass="rotulo-campo"/>
+                        <ComboBox fx:id="placaRetirada" prefWidth="130"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="CPF do cliente" styleClass="rotulo-campo"/>
+                        <TextField fx:id="cpfRetirada" promptText="000.000.000-00" prefWidth="150"/>
+                    </VBox>
+                    <VBox spacing="4">
+                        <Label text="Devolução prevista" styleClass="rotulo-campo"/>
+                        <CampoDataHora fx:id="prevista" rotulo="devolução prevista"/>
+                    </VBox>
+                </FlowPane>
+                <CheckBox fx:id="comReserva"
+                          text="Cliente tem reserva para este veículo (a devolução prevista será o fim da reserva)"/>
+                <HBox>
+                    <Button text="Registrar retirada" onAction="#registrarRetirada" styleClass="botao-primario"/>
+                </HBox>
+                <Label fx:id="mensagemRetirada" wrapText="true" styleClass="mensagem-sucesso"/>
+            </VBox>
+        </Tab>
+        <Tab fx:id="abaDevolucao" text="Devolução">
+            <HBox spacing="12">
+                <padding><Insets top="14" right="0" bottom="0" left="0"/></padding>
+                <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="secao">
+                    <Label text="Aluguéis em andamento" styleClass="titulo-secao"/>
+                    <TableView fx:id="emAndamento" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colAndId" text="#" prefWidth="40"/>
+                            <TableColumn fx:id="colAndPlaca" text="Placa" prefWidth="85"/>
+                            <TableColumn fx:id="colAndCliente" text="Cliente" prefWidth="120"/>
+                            <TableColumn fx:id="colAndRetirada" text="Retirada" prefWidth="120"/>
+                            <TableColumn fx:id="colAndPrevista" text="Prevista" prefWidth="120"/>
+                            <TableColumn fx:id="colAndKm" text="Km retirada" prefWidth="90"/>
+                        </columns>
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                    </TableView>
+                </VBox>
+                <VBox spacing="6" prefWidth="280" minWidth="260" styleClass="secao">
+                    <Label text="Registrar devolução" styleClass="titulo-secao"/>
+                    <Label text="Km na devolução" styleClass="rotulo-campo"/>
+                    <TextField fx:id="kmDevolucao"/>
+                    <Label text="Observações" styleClass="rotulo-campo"/>
+                    <TextArea fx:id="observacoes" prefRowCount="3" wrapText="true"/>
+                    <Button fx:id="botaoDevolver" text="Registrar devolução" onAction="#registrarDevolucao"
+                            styleClass="botao-primario" maxWidth="Infinity"/>
+                    <Separator/>
+                    <Label text="Resultado" styleClass="titulo-secao"/>
+                    <Label fx:id="resultadoKm" wrapText="true"/>
+                    <Label fx:id="resultadoAtraso" wrapText="true"/>
+                    <Label fx:id="resultadoManutencao" wrapText="true"/>
+                </VBox>
+            </HBox>
+        </Tab>
+        <Tab text="Histórico">
+            <VBox spacing="8" styleClass="secao">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Aluguéis finalizados (mais recentes primeiro)" styleClass="titulo-secao"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="totalKm" styleClass="titulo-secao"/>
+                </HBox>
+                <TableView fx:id="historico" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colHistId" text="#" prefWidth="40"/>
+                        <TableColumn fx:id="colHistPlaca" text="Placa" prefWidth="80"/>
+                        <TableColumn fx:id="colHistCliente" text="Cliente" prefWidth="115"/>
+                        <TableColumn fx:id="colHistRetirada" text="Retirada" prefWidth="115"/>
+                        <TableColumn fx:id="colHistDevolucao" text="Devolução" prefWidth="115"/>
+                        <TableColumn fx:id="colHistKm" text="Km" prefWidth="75"/>
+                        <TableColumn fx:id="colHistAtraso" text="Atraso" prefWidth="110"/>
+                        <TableColumn fx:id="colHistObs" text="Observações" prefWidth="140"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                </TableView>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>
