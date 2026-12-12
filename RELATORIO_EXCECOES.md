@@ -1,0 +1,166 @@
+# Relatório de auditoria de exceções
+
+Escopo: todo o código em `src/main/java/br/edu/ifba/controleveiculos` (camadas
+`model`, `service`, `structures` e `ui`) e o teste `IntegracaoRegrasNegocioTest`.
+Objetivo: encontrar os pontos onde o código deveria lançar uma exceção e não lança.
+
+Método: leitura completa dos 53 arquivos, mais um programa de sondagem com 22
+cenários, compilado fora do repositório. Os achados marcados como **confirmado**
+foram observados em execução.
+
+Este arquivo é a fonte da verdade da tarefa de correção. O andamento de cada
+achado fica na seção 7 (Status dos achados).
+
+---
+
+## 1. Mapa de exceções do projeto
+
+| Exceção | Onde é lançada | Quem captura |
+|---|---|---|
+| `RegraNegocioException` | Serviços de Aluguel, Categoria, Manutenção, Reserva e Veículo | TelaVeiculo, TelaReserva, TelaManutencao, TelaRetirada, TelaDevolucao. **Não capturam:** TelaAluguel, TelaDisponibilidade, ConsoleMenu, App |
+| `VeiculoIndisponivelException` (subclasse da anterior) | `AluguelService.registrarRetirada`, `ReservaService.reservar` | Capturada como `RegraNegocioException` |
+| `IllegalArgumentException` | ServicoUsuario, `ManutencaoService.setLimiteKmManutencao`, `Usuario.gerarHash`, `ListaUsuarios`, e também na UI (`MenuUsuarios.lerPerfil`, `TelaVeiculo`) | App (só no cadastro do admin), MenuUsuarios, TelaVeiculo, TelaReserva, TelaManutencao |
+| `IllegalStateException` | ServicoUsuario, `Aluguel.exigirDevolvido`, `ListaUsuarios.anexar`, `Entrada.texto` | **Só** MenuUsuarios |
+| `NullPointerException` (`Objects.requireNonNull`) | Aluguel, Reserva, Manutencao, Veiculo, ReservaInfo, DevolucaoResultado, FilaPrioridade, `Lista.ordenar` | **Ninguém** |
+| `SecurityException` (também já é padrão do projeto) | ServicoDashboard, ServicoUsuario | TelaDashboard, MenuUsuarios |
+| `NumberFormatException` / `DateTimeParseException` | `Entrada.inteiro/decimal`, TelaDevolucao; parse de datas em 4 telas | Todas tratadas corretamente |
+| `IndexOutOfBoundsException` / `NoSuchElementException` | Lista, ListaUsuarios, iteradores, `Scanner.nextLine()` | **Ninguém** |
+
+Nem `ConsoleMenu.exibir()` nem `App.main()` têm um `catch` geral. Qualquer
+`RuntimeException` que uma tela não capture derruba o programa, e todos os dados
+em memória se perdem.
+
+## 2. Regras de negócio que o sistema promete garantir
+
+Fonte: `docs/requisistos/regras-negocio.md`, comentários do código e o teste.
+
+- **RN01** – Placa única: não podem existir dois veículos com a mesma placa.
+- **RN02** – Reserva sobreposta: um veículo não pode ter duas reservas em períodos que se sobreponham.
+- **RN03** – Manutenção: um veículo em manutenção não pode ser reservado nem alugado.
+- **RN04** – Quilometragem: a km da devolução deve ser maior ou igual à km da retirada.
+- **RN05** – Status: o veículo tem um dos status do enum `StatusVeiculo` (DISPONIVEL, RESERVADO, ALUGADO, MANUTENCAO).
+- **RN06** – Capacidade: a capacidade de passageiros deve ser respeitada (positiva).
+
+Histórias de usuário:
+
+- **US01/US02** – cadastro, consulta, ordenação e remoção da frota.
+- **US03** – consulta de disponibilidade por período.
+- **US04** – reservas.
+- **US05** – retirada (tarefas GDV‑59…67).
+- **US06** – devolução (tarefas GDV‑70…76).
+- **US07/US08** – manutenção (bloqueio e identificação por quilometragem).
+- **US09** – usuários, perfis e permissões.
+- **US10** – dashboard.
+
+## 3. Exceções já lançadas que ninguém captura (derrubam o console)
+
+| # | Onde | O que acontece |
+|---|---|---|
+| C1 | `HistoricoAluguel.java:26` e `:30`, chamados por `TelaAluguel.java:53` | **Confirmado: `ClassCastException` sempre, mesmo com o histórico vazio.** `Lista.toArray()` cria um `Object[]`, e a atribuição a `Aluguel[]` falha. TelaAluguel não tem `try` e ConsoleMenu também não, então o menu "5 → 3 → 1 Histórico completo" **encerra o programa**. Correção: `List<Aluguel> l = new ArrayList<>(); for (Aluguel a : registros) l.add(a);` |
+| C2 | `ConsoleMenu.java:71` / `App.java:57` | Não há `catch` geral. TelaRetirada só captura `DateTimeParseException` e `RegraNegocioException`. TelaDevolucao só captura `NumberFormatException` e `RegraNegocioException`. TelaDisponibilidade só captura `DateTimeParseException`. Qualquer NPE, `IllegalStateException` ou `IllegalArgumentException` escapa. Sugestão: envolver o `switch` em `try { … } catch (RuntimeException e) { System.out.println("Erro inesperado: " + e.getMessage()); }` |
+| C3 | `Entrada.java:29` | `LEITOR.nextLine()` lança `NoSuchElementException` em EOF (Ctrl+Z ou stdin fechado). Nada captura, em nenhuma tela. |
+| C4 | Construtores de Aluguel e Reserva | Um `clienteId` null passado por outro chamador gera NPE em vez de `RegraNegocioException`. A UI atual não passa null. |
+| C5 | `App.java:39` | Se o cadastro do admin falhar (senha curta, e-mail inválido), o programa termina em vez de pedir os dados de novo. |
+
+Atenção: se o achado #1 abaixo adotar `SecurityException` em VeiculoService,
+TelaVeiculo também precisa capturá-la.
+
+## 4. Validações ausentes (ordenadas por severidade)
+
+| # | Arquivo:linha | Método | O que falta validar | Exceção recomendada | Severidade | Correção sugerida |
+|---|---|---|---|---|---|---|
+| 1 | `TelaVeiculo.java:43,47,48` / `ConsoleMenu.java:74` / `VeiculoService.java:73,151` | `cadastrar`, `ordenar`, `removerPorPlaca` | **Permissão.** O ATENDENTE (tem `CONSULTAR_VEICULOS`) entra no menu 3 e consegue **cadastrar e remover veículos**. O serviço não verifica `CADASTRAR_VEICULO`/`EDITAR_VEICULO`. | `SecurityException` (padrão do ServicoUsuario) | Alta | `public Veiculo cadastrar(Usuario solicitante, …) { exigir(solicitante, Permissao.CADASTRAR_VEICULO); … }`, passando `logado` para TelaVeiculo |
+| 2 | `ServicoUsuario.java:69,89,97,105` | `cadastrar/buscarPorId/listarTodos/alterarDados` sem solicitante | São sobrecargas **públicas** que pulam `exigirGerenciamento`. **Confirmado:** `alterarDados(id,…,ADMINISTRADOR)` promove um atendente a admin sem nenhuma checagem. | `SecurityException` / `IllegalStateException` | Alta | Tornar `private`. Criar `cadastrarAdministradorInicial(...)` com `if (!lista.estaVazia()) throw new IllegalStateException("Administrador inicial já existe.");` |
+| 3 | `ManutencaoService.java:88` + `AluguelService.java:137` | `registrarManutencao` / `registrarDevolucao` | Bloqueia um veículo **ALUGADO**. **Confirmado:** na devolução o status volta a DISPONIVEL com a manutenção ainda ativa (RN03 violada). | `VeiculoIndisponivelException` | Alta | `if (veiculos.getStatus(placa) == StatusVeiculo.ALUGADO) throw new VeiculoIndisponivelException("Veículo " + placa + " está alugado.");` e, na devolução, não liberar se houver manutenção ativa |
+| 4 | `ReservaService.java:75` | `cancelar` | Põe DISPONIVEL sem olhar o estado real. **Confirmado:** cancelar uma 2ª reserva de um carro **alugado** o deixa DISPONIVEL. | `IllegalStateException` (transição inválida) | Alta | `if (veiculo.getStatus() == RESERVADO && !existeOutraReservaAtiva(placa, r)) atualizarStatus(DISPONIVEL);` |
+| 5 | `ManutencaoService.java:221` e `:121` | `existeOutraAtiva` / `concluir` | `existeOutraAtiva` não filtra pela placa. **Confirmado:** cancelar a manutenção do carro A o mantém em MANUTENCAO se o carro B tiver uma ativa. `concluir` libera mesmo que haja outra manutenção ativa do mesmo carro. | `RegraNegocioException` | Alta | `if (m != exceto && m.estaAtiva() && m.getPlaca().equalsIgnoreCase(exceto.getPlaca())) return true;`, e usar isso também em `concluir` |
+| 6 | `ManutencaoService.java:147,195` | `identificarNecessidades` / `atenderProximo` | **Confirmado:** cada chamada cria manutenções duplicadas e inclui carros ALUGADOS. `atenderProximo` então muda um carro alugado para MANUTENCAO. | `VeiculoIndisponivelException` | Alta | Pular quando `status == ALUGADO` ou quando já existe manutenção ativa para a placa. Em `atenderProximo`: `if (veiculos.getStatus(p) == ALUGADO) throw new VeiculoIndisponivelException(...)` |
+| 7 | `Aluguel.java:59` | `finalizar` | Não checa o status (pode finalizar duas vezes), nem RN04 no modelo, nem devolução antes da retirada. **Confirmado:** `kmPercorridos = -500`. | `IllegalStateException` / `IllegalArgumentException` | Alta | `if (status == FINALIZADO) throw new IllegalStateException("Aluguel já finalizado."); if (km < kmRetirada) throw new IllegalArgumentException("RN04…"); if (data.isBefore(dataRetirada)) throw new IllegalArgumentException(...)` |
+| 8 | `VeiculoService.java:60` / `Veiculo.java:100` | `atualizarQuilometragem` / `setQuilometragemAtual` | Aceita **hodômetro voltando** (só barra valores negativos). **Confirmado.** | `RegraNegocioException` | Alta | `if (nova < v.getQuilometragemAtual()) throw new RegraNegocioException("Quilometragem não pode diminuir.");` |
+| 9 | `AluguelService.java:78-84` | `registrarRetirada` | A retirada antecipada com reserva usa `prevista = fim da reserva`, mas não verifica se o período `[agora, prevista]` cruza a reserva de **outro** cliente ou uma manutenção agendada (RN02/RN03). | `VeiculoIndisponivelException` | Média | Após calcular `prevista`: `if (manutencao.temManutencaoAtivaNoPeriodo(placa, agora, prevista) ...) throw …`, mais a checagem de reserva de terceiros excluindo a própria |
+| 10 | `AluguelService.java:54` / `ReservaService.java:39` | `registrarRetirada` / `reservar` | O CPF do cliente pode ser null (gera NPE), em branco ou sem formato. **Confirmado:** `"  "` é aceito. | `RegraNegocioException` | Média | `if (clienteId == null \|\| !Cpf.valido(clienteId)) throw new RegraNegocioException("CPF inválido.");` (classe utilitária com dígito verificador) |
+| 11 | `ReservaService.java:42` | `reservar` | Aceita reserva **no passado**. **Confirmado.** | `RegraNegocioException` | Média | `if (inicio.isBefore(LocalDateTime.now(relogio))) throw new RegraNegocioException("Início não pode estar no passado.");` (injetar `Clock` como no AluguelService) |
+| 12 | `DisponibilidadeService.java:32,42` | `estaDisponivel` / `listarDisponiveis` | `fim > início` só é checado na tela. **Confirmado:** `fim < início` retorna `true`, e datas null geram NPE. | `IllegalArgumentException` | Média | `if (inicio == null \|\| fim == null \|\| !fim.isAfter(inicio)) throw new IllegalArgumentException("Período inválido.");` |
+| 13 | `ManutencaoService.java:113` | `concluir` | Conclui manutenção **AGENDADA que nunca começou**. **Confirmado.** *Exige ajustar o teste `manutencaoBloqueiaReservaETransitaParaConcluida`.* | `RegraNegocioException` | Média | `if (m.getStatus() != EM_ANDAMENTO) throw new RegraNegocioException("Manutenção " + id + " não foi iniciada.");`, mais um método `iniciar(id)` |
+| 14 | `Reserva.java:62` / `Manutencao.java:51` / `Veiculo.java:108` | `setStatus` | Aceita qualquer transição. **Confirmado:** CANCELADA → ATIVA. | `IllegalStateException` | Média | `if (this.status != ATIVA) throw new IllegalStateException("Reserva " + id + " já está " + status);` (no Veiculo: tabela de transições válidas) |
+| 15 | `ManutencaoService.java:88` | `registrarManutencao` | `tipo`/`prioridade` null geram NPE em vez de RN. Permite 2 manutenções ativas para o mesmo carro. `kmReferencia` negativo. | `RegraNegocioException` | Média | `if (tipo == null \|\| prioridade == null) throw …; if (kmReferencia < 0) throw …; if (temAtiva(placa)) throw …` |
+| 16 | `VeiculoService.java:73` | `cadastrar` | Placa sem formato (antiga ou Mercosul); marca/modelo em branco; ano fora de faixa; **NaN/Infinity aceitos (confirmado)**. | `RegraNegocioException` | Média | `if (!placa.matches("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}")) throw …; if (!Double.isFinite(valorDiaria)) throw …; if (ano < 1950 \|\| ano > Year.now().getValue() + 1) throw …` |
+| 17 | `Veiculo.java:25-101` | construtor e setters | Marca/modelo null, `categoria` null (**confirmado:** NPE no `toString`), diária, capacidade e km negativos aceitos via setters. | `IllegalArgumentException` | Média | `this.categoria = Objects.requireNonNull(categoria, "Categoria é obrigatória.");` mais um método `exigirPositivo(...)` nos setters |
+| 18 | `VeiculoService.java:112` / `ReservaService.java:121` | `listar()` | Devolve a `Lista` interna mutável. **Confirmado:** `listar().adicionar(...)` duplica uma placa e burla RN01/RN02. | — (encapsulamento) | Média | Retornar uma cópia: `Lista<Veiculo> c = new Lista<>(); veiculos.forEach(c::adicionar); return c;` |
+| 19 | `Usuario.java:27,85,93,105` | construtor / `setNome/setEmail/setPerfil` | Nome, e-mail e perfil null. **Confirmado:** NPE em `temPermissao`. | `IllegalArgumentException` | Média | `this.perfil = Objects.requireNonNull(perfil, "Perfil é obrigatório.");` mais checagens de branco |
+| 20 | `ServicoUsuario.java:147` | `validarEmail` | Aceita `a@@b` (**confirmado**), `a b@c` e `a@b`. | `IllegalArgumentException` | Média | `if (!email.matches("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$")) throw new IllegalArgumentException("E-mail inválido.");` |
+| 21 | `CategoriaService.java:19` | `cadastrar` | Categoria duplicada ("SUV" e "suv"). **Confirmado.** | `RegraNegocioException` | Média | `if (buscarPorNome(nome) != null) throw new RegraNegocioException("Categoria já cadastrada: " + nome);` |
+| 22 | `Categoria.java:13,31` | construtor / `setNome` | Nome null ou em branco (**confirmado**). O serviço valida, mas o teste e outros chamadores criam `Categoria` diretamente. | `IllegalArgumentException` | Média | `if (nome == null \|\| nome.isBlank()) throw new IllegalArgumentException("Nome da categoria é obrigatório.");` |
+| 23 | `Cliente.java:16` + setters | construtor | Nenhuma validação de CPF, CNH (11 dígitos), e-mail ou telefone. Além disso, a classe não é usada: o CPF circula como `String` livre. | `IllegalArgumentException` | Média | `this.cpf = Cpf.exigirValido(cpf); if (!cnh.matches("\\d{11}")) throw …; if (!telefone.matches("\\d{10,11}")) throw …` |
+| 24 | `Aluguel.java:28` | construtor | `kmRetirada < 0`; prevista ≤ retirada; `clienteId` em branco. | `IllegalArgumentException` | Média | `if (!dataPrevistaDevolucao.isAfter(dataRetirada)) throw new IllegalArgumentException(...)` |
+| 25 | `Reserva.java:23` / `Manutencao.java:23,47,49` | construtores / `setDataInicio/Fim` | Fim ≤ início só é validado no serviço. Na Manutencao também: motivo em branco e km negativo. | `IllegalArgumentException` | Média | `if (!dataFim.isAfter(dataInicio)) throw new IllegalArgumentException("Fim deve ser posterior ao início.");` |
+| 26 | `HistoricoAluguel.java:21` | `registrar` | Aceita null e aluguel não finalizado, o que depois gera NPE no comparator ou `IllegalStateException` em `totalKmPercorridos`. | `IllegalArgumentException` / `IllegalStateException` | Média | `Objects.requireNonNull(a); if (a.estaEmAndamento()) throw new IllegalStateException("Só aluguéis finalizados.");` |
+| 27 | `TelaManutencao.java:133,138` | `lerTipo` / `lerPrioridade` | Entrada inválida vira PREVENTIVA/**ALTA** em silêncio (furando a fila). | `IllegalArgumentException` (já capturada na tela) | Média | `default -> throw new IllegalArgumentException("Prioridade inválida.");` (igual a `MenuUsuarios.lerPerfil`) |
+| 28 | `Entrada.java:45` | `decimal` | `NaN`/`Infinity` passam pelo `parseDouble` (**confirmado**). | `NumberFormatException` (laço já existente) | Média | `double d = Double.parseDouble(...); if (!Double.isFinite(d)) throw new NumberFormatException(); return d;` |
+| 29 | `Fila.java:34,46,56` | `enfileirar` / `desenfileirar` / `consultarFrente` | Aceita null (inconsistente com FilaPrioridade). Retorna null quando vazia, o que é ambíguo. | `NullPointerException` / `NoSuchElementException` (já importada) | Baixa | `if (estaVazia()) throw new NoSuchElementException("Fila vazia.");` e `Objects.requireNonNull(dado)` |
+| 30 | `FilaPrioridade.java:70,79` | `desenfileirar` / `consultarFrente` | Retorna null quando vazia. | `NoSuchElementException` | Baixa | Igual ao #29. `ManutencaoService.atenderProximo` passa a testar `estaVazia()` antes |
+| 31 | `Lista.java:34,47,112` | `adicionar` / `inserir` / `remover(T)` | Aceita null. `remover` devolve `false` em silêncio (VeiculoService ignora o retorno). | `NullPointerException` | Baixa | `Objects.requireNonNull(elemento, "Elemento é obrigatório.");` |
+| 32 | `ListaUsuarios.java:34,49,58` | `anexar` / `buscarPor*` | `anexar(null)` provoca NPE depois, em `buscarPorId`. As buscas retornam null. | `NullPointerException` | Baixa | `Objects.requireNonNull(usuario)` |
+| 33 | `CategoriaService.java:29,36` / `VeiculoService.java:103` / `ManutencaoService.java:191,195` | `buscarPorId/Nome/Placa`, `proximoDaFila`, `atenderProximo` | Retornam null para "não existe", e quem chama tem que lembrar de testar (a TelaVeiculo faz a conversão para `IllegalArgumentException`). | `RegraNegocioException` | Baixa | Criar `buscarObrigatorio(...)` que lança `RegraNegocioException("… não encontrado: " + x)` (padrão de `ReservaService.buscarPorId`) |
+| 34 | `ReservaService.java:108` / `ManutencaoService.java:75` / `AluguelRepository.java:37` | consultas de período/placa | Argumentos null viram `false`/`empty` em silêncio (falha silenciosa). | `IllegalArgumentException` | Baixa | `Objects.requireNonNull` nos parâmetros |
+| 35 | `PrioridadeManutencao.java:22` / `ManutencaoService.java:147` | `aPartirDeKm` / `identificarNecessidades` | `limiteKm ≤ 0` não é validado. | `IllegalArgumentException` | Baixa | `if (limite <= 0) throw new IllegalArgumentException(...)` |
+| 36 | `AluguelService.java:40`, `ReservaService.java:29`, `ManutencaoService.java:38`, `DisponibilidadeService.java:26` | construtores | Dependências null só falham mais tarde. | `NullPointerException` | Baixa | `this.veiculos = Objects.requireNonNull(veiculos);` |
+
+## 5. Testes JUnit sugeridos (`assertThrows`)
+
+| Achado | Teste | Cenário | Exceção esperada |
+|---|---|---|---|
+| C1 | `historicoCompletoNaoLancaClassCast` | `new HistoricoAluguel().listarMaisRecentesPrimeiro()` | `assertDoesNotThrow` |
+| 1 | `atendenteNaoCadastraVeiculo` | `veiculos.cadastrar(atendente, "AAA1111", …)` | `SecurityException` |
+| 1 | `atendenteNaoRemoveVeiculo` | `veiculos.removerPorPlaca(atendente, "ABC1234")` | `SecurityException` |
+| 2 | `alterarDadosSemSolicitanteNaoEPublico` / `adminInicialSoUmaVez` | 2ª chamada de `cadastrarAdministradorInicial` | `IllegalStateException` |
+| 3 | `naoBloqueiaManutencaoDeVeiculoAlugado` | Retirada, depois `registrarManutencao` | `VeiculoIndisponivelException` |
+| 4 | `cancelarReservaNaoLiberaVeiculoAlugado` | 2 reservas, retirada pela 1ª, cancelar a 2ª → status | `assertEquals(ALUGADO, …)` |
+| 5 | `cancelarManutencaoIgnoraOutrosVeiculos` | Manutenção em A e B, cancelar A → status de A | `assertEquals(DISPONIVEL, …)` |
+| 6 | `atenderProximoNaoAfetaVeiculoAlugado` | km ≥ limite, retirada, `identificarNecessidades`, `atenderProximo` | `VeiculoIndisponivelException` |
+| 6 | `identificarNecessidadesNaoDuplica` | Chamar 2× | `assertEquals(1, listarAtivas().tamanho())` |
+| 7 | `aluguelNaoFinalizaDuasVezes` | `finalizar` 2× | `IllegalStateException` |
+| 7 | `aluguelRejeitaKmMenorNoModelo` | `finalizar(agora, kmRetirada - 1, null)` | `IllegalArgumentException` |
+| 8 | `hodometroNaoRetrocede` | `atualizarQuilometragem("ABC1234", 10)` | `RegraNegocioException` |
+| 9 | `retiradaAntecipadaNaoSobrepoeReservaDeOutro` | Reserva do cliente A dia 20–21, de B dia 15–16, A retira no dia 11 | `VeiculoIndisponivelException` |
+| 10 | `retiradaExigeCpfValido` | `registrarRetirada("ABC1234", "  ", …)` e `"123"` | `RegraNegocioException` |
+| 10 | `reservaExigeCpfValido` | `reservar(..., "", …)` | `RegraNegocioException` |
+| 11 | `reservaNaoPodeSerNoPassado` | Início = agora − 1 dia | `RegraNegocioException` |
+| 12 | `disponibilidadeRejeitaPeriodoInvertido` | `estaDisponivel(p, FIM, INICIO)` e `(p, null, null)` | `IllegalArgumentException` |
+| 13 | `naoConcluiManutencaoNaoIniciada` | `concluir` de uma AGENDADA | `RegraNegocioException` |
+| 14 | `reservaCanceladaNaoVoltaAtiva` | `setStatus(CANCELADA)` e depois `setStatus(ATIVA)` | `IllegalStateException` |
+| 15 | `manutencaoExigeTipoEPrioridade` / `naoDuplicaManutencaoAtiva` | `tipo` null; 2× para a mesma placa | `RegraNegocioException` |
+| 16 | `cadastroRejeitaPlacaInvalida` / `…DiariaNaN` / `…AnoInvalido` / `…ModeloEmBranco` | `"12-ABC"`, `Double.NaN`, `1800`, `" "` | `RegraNegocioException` |
+| 17 | `veiculoExigeCategoria` / `setterRejeitaDiariaNegativa` | `new Veiculo(..., null, ...)`; `setValorDiaria(-1)` | `NullPointerException` / `IllegalArgumentException` |
+| 18 | `listarRetornaCopia` | `listar().adicionar(dup)`, depois `totalVeiculos()` | `assertEquals(1, …)` |
+| 19 | `usuarioExigePerfil` | `new Usuario(1, "a", "a@x.com", "123456", null)` | `NullPointerException` |
+| 20 | `emailComDuasArrobasEInvalido` | `cadastrar("X", "a@@b", …)` | `IllegalArgumentException` |
+| 21 | `categoriaDuplicadaIgnoraCaixa` | `"SUV"` e depois `"suv"` | `RegraNegocioException` |
+| 22 | `categoriaExigeNome` | `new Categoria(1, " ", "")` e `setNome(null)` | `IllegalArgumentException` |
+| 23 | `clienteRejeitaCpfInvalido` / `…CnhInvalida` / `…EmailInvalido` | `"111.111.111-11"`, `"12"`, `"x"` | `IllegalArgumentException` |
+| 24 | `aluguelRejeitaPrevistaAntesDaRetirada` | prevista = retirada − 1h | `IllegalArgumentException` |
+| 25 | `reservaModeloRejeitaFimAntesInicio` / `manutencaoModeloRejeitaFimAntesInicio` | Construtores com fim < início | `IllegalArgumentException` |
+| 26 | `historicoRejeitaAluguelEmAndamento` | `registrar(aluguelNaoFinalizado)` | `IllegalStateException` |
+| 27 | `lerPrioridadeInvalidaLanca` | Entrada `"9"` via `Scanner` de `String` | `IllegalArgumentException` |
+| 28 | `decimalRejeitaNaN` | Entrada `"NaN\n10\n"` → retorna 10 | `assertEquals(10.0, …)` |
+| 29–30 | `filaVaziaLanca` / `filaPrioridadeVaziaLanca` / `filaRejeitaNull` | `desenfileirar()` com a fila vazia; `enfileirar(null)` | `NoSuchElementException` / `NullPointerException` |
+| 31–32 | `listaRejeitaNull` / `listaUsuariosRejeitaNull` | `adicionar(null)`; `anexar(null)` | `NullPointerException` |
+| 33 | `buscarCategoriaInexistenteLanca` / `buscarVeiculoObrigatorioLanca` | id 999; placa `"ZZZ9999"` | `RegraNegocioException` |
+| 34–36 | `consultaPeriodoNullLanca` / `limiteKmZeroLanca` / `servicoExigeDependencias` | `existeReservaAtivaNoPeriodo(null, …)`; `aPartirDeKm(5, 0)`; `new ReservaService(null, m)` | `IllegalArgumentException` / `NullPointerException` |
+
+## 6. Contratos que mudam com as correções
+
+Três correções mudam contratos que o código atual já usa:
+
+- **#13** quebra o teste `manutencaoBloqueiaReservaETransitaParaConcluida`, que conclui direto uma manutenção AGENDADA.
+- **#1** muda a assinatura de `VeiculoService.cadastrar`, que o `Cenario` do teste chama sem usuário.
+- **#29/#30** alteram o retorno de `atenderProximo`, que hoje devolve null.
+
+Para cada uma, é preciso decidir entre ajustar o teste ou manter uma sobrecarga compatível.
+
+## 7. Status dos achados
+
+| Achado | Status | Commit |
+|---|---|---|
+| C1–C5 | ⏳ Pendente | — |
+| #1–#36 | ⏳ Pendente | — |
