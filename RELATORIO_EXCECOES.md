@@ -171,29 +171,29 @@ permitir rodar `mvn test`.
 | C1 | 1 | ✅ Corrigido | `fd32002` | `ModelValidacaoTest.historicoCompletoNaoLancaClassCast` |
 | C2 | 5 | ⏳ Pendente | — | — |
 | C3 | 5 | ⏳ Pendente | — | — |
-| C4 | 5 | ⏳ Pendente | — | — |
+| C4 | 5 | ✅ Corrigido junto com #10 (validação de CPF nos serviços) | `894c6b1` | testes na etapa 6 |
 | C5 | 5 | ⏳ Pendente | — | — |
-| #1 | 4 | ⏳ Pendente | — | — |
-| #2 | 4 | ⏳ Pendente | — | — |
-| #3 | 4 | ⏳ Pendente | — | — |
-| #4 | 4 | ⏳ Pendente | — | — |
-| #5 | 4 | ⏳ Pendente | — | — |
-| #6 | 4 | ⏳ Pendente | — | — |
+| #1 | 4 | ✅ Corrigido (ordenar exige CONSULTAR_VEICULOS; remover exige EDITAR_VEICULO) | `894c6b1` | `ServicosRegrasTest.atendenteNaoCadastraVeiculo`, `atendenteNaoRemoveVeiculo`, `atendenteOrdenaMasAdminRemove` |
+| #2 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.alterarDadosSemSolicitanteNaoEPublico`, `adminInicialSoUmaVez` |
+| #3 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.naoBloqueiaManutencaoDeVeiculoAlugado` |
+| #4 | 4 | ✅ Corrigido (sem exceção: o status só muda quando a transição é válida) | `894c6b1` | `ServicosRegrasTest.cancelarReservaNaoLiberaVeiculoAlugado` |
+| #5 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.cancelarManutencaoIgnoraOutrosVeiculos` |
+| #6 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.atenderProximoNaoAfetaVeiculoAlugado`, `identificarNecessidadesNaoDuplica`, `identificarNecessidadesIgnoraVeiculoAlugado` |
 | #7 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.aluguelNaoFinalizaDuasVezes`, `aluguelRejeitaKmMenorNoModelo`, `aluguelRejeitaDevolucaoAntesDaRetirada` |
-| #8 | 2/4 | ⏳ Parcial: model corrigido (IllegalArgumentException); serviço na etapa 4 | `ff8b95b` | `ModelValidacaoTest.veiculoNaoAceitaHodometroRetrocedendo` |
-| #9 | 4 | ⏳ Pendente | — | — |
-| #10 | 4 | ⏳ Pendente | — | — |
-| #11 | 4 | ⏳ Pendente | — | — |
-| #12 | 4 | ⏳ Pendente | — | — |
-| #13 | 4 | ⏳ Pendente | — | — |
+| #8 | 2/4 | ✅ Corrigido (model em `ff8b95b`, serviço aqui) | `894c6b1` | `ServicosRegrasTest.hodometroNaoRetrocede`, `ModelValidacaoTest.veiculoNaoAceitaHodometroRetrocedendo` |
+| #9 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
+| #10 | 4 | ✅ Corrigido (CPF guardado só com dígitos) | `894c6b1` | testes na etapa 6 |
+| #11 | 4 | ✅ Corrigido (ReservaService ganhou construtor com Clock) | `894c6b1` | testes na etapa 6 |
+| #12 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
+| #13 | 4 | ✅ Corrigido (ManutencaoService.iniciar + opção 8 em TelaManutencao) | `894c6b1` | testes na etapa 6 |
 | #14 | 2 | ✅ Corrigido (Veiculo bloqueia MANUTENCAO→ALUGADO e ALUGADO→ALUGADO) | `ff8b95b` | testes na etapa 6 |
-| #15 | 4 | ⏳ Pendente | — | — |
-| #16 | 4 | ⏳ Pendente | — | — |
+| #15 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
+| #16 | 4 | ✅ Corrigido (nova classe Placa) | `894c6b1` | testes na etapa 6 |
 | #17 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #18 | 4 | ⏳ Pendente | — | — |
+| #18 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
 | #19 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #20 | 4 | ⏳ Pendente | — | — |
-| #21 | 4 | ⏳ Pendente | — | — |
+| #20 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
+| #21 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
 | #22 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
 | #23 | 2 | ✅ Corrigido (novas classes Cpf e Email) | `ff8b95b` | testes na etapa 6 |
 | #24 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
@@ -205,7 +205,7 @@ permitir rodar `mvn test`.
 | #30 | 3 | ✅ Corrigido (atenderProximo agora lança RegraNegocioException com a fila vazia) | `bb8f3cd` | `EstruturasTest.filaPrioridadeVaziaLanca`, `filaRejeitaNull` |
 | #31 | 3 | ✅ Corrigido | `bb8f3cd` | `EstruturasTest.listaRejeitaNull` |
 | #32 | 3 | ✅ Corrigido (buscarPorId/Email seguem retornando null: o ServicoUsuario converte em exceção) | `bb8f3cd` | `EstruturasTest.listaUsuariosRejeitaNull` |
-| #33 | 4 | ⏳ Parcial: proximoDaFila/atenderProximo já lançam RegraNegocioException; buscas de categoria/veículo na etapa 4 | `bb8f3cd` | — |
-| #34 | 4 | ⏳ Pendente | — | — |
-| #35 | 4 | ⏳ Pendente | — | — |
-| #36 | 4 | ⏳ Pendente | — | — |
+| #33 | 4 | ✅ Corrigido (CategoriaService.buscarPorId lança; VeiculoService.buscarObrigatorio novo; buscarPorPlaca/buscarPorNome seguem opcionais) | `894c6b1` | testes na etapa 6 |
+| #34 | 4 | ✅ Corrigido (ReservaService.buscarReservaAtiva segue devolvendo Optional.empty) | `894c6b1` | testes na etapa 6 |
+| #35 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
+| #36 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
