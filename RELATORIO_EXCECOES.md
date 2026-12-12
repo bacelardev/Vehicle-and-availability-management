@@ -169,9 +169,9 @@ permitir rodar `mvn test`.
 | Achado | Etapa | Status | Commit | Teste que cobre |
 |---|---|---|---|---|
 | C1 | 1 | ✅ Corrigido | `fd32002` | `ModelValidacaoTest.historicoCompletoNaoLancaClassCast` |
-| C2 | 5 | ✅ Corrigido (ConsoleMenu.executarProtegido + capturas nas telas) | `776e3b6` | teste de fumaça do console; testes na etapa 6 |
+| C2 | 5 | ✅ Corrigido (ConsoleMenu.executarProtegido + capturas nas telas) | `776e3b6` | `UiEntradaTest.executarProtegidoNaoPropagaExcecao` + teste de fumaça do console |
 | C3 | 5 | ✅ Corrigido (System.exit(0) com mensagem: só lançar entraria em laço no catch central) | `776e3b6` | teste de fumaça (stdin encerrado → código 0, sem stack trace) |
-| C4 | 5 | ✅ Corrigido junto com #10 (validação de CPF nos serviços) | `894c6b1` | testes na etapa 6 |
+| C4 | 5 | ✅ Corrigido junto com #10 (validação de CPF nos serviços) | `894c6b1` | `ServicosRegrasTest.retiradaExigeCpfValido` |
 | C5 | 5 | ✅ Corrigido (Enter vazio no nome cancela) | `776e3b6` | teste de fumaça (e-mail inválido → pede de novo) |
 | #1 | 4 | ✅ Corrigido (ordenar exige CONSULTAR_VEICULOS; remover exige EDITAR_VEICULO) | `894c6b1` | `ServicosRegrasTest.atendenteNaoCadastraVeiculo`, `atendenteNaoRemoveVeiculo`, `atendenteOrdenaMasAdminRemove` |
 | #2 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.alterarDadosSemSolicitanteNaoEPublico`, `adminInicialSoUmaVez` |
@@ -181,31 +181,77 @@ permitir rodar `mvn test`.
 | #6 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.atenderProximoNaoAfetaVeiculoAlugado`, `identificarNecessidadesNaoDuplica`, `identificarNecessidadesIgnoraVeiculoAlugado` |
 | #7 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.aluguelNaoFinalizaDuasVezes`, `aluguelRejeitaKmMenorNoModelo`, `aluguelRejeitaDevolucaoAntesDaRetirada` |
 | #8 | 2/4 | ✅ Corrigido (model em `ff8b95b`, serviço aqui) | `894c6b1` | `ServicosRegrasTest.hodometroNaoRetrocede`, `ModelValidacaoTest.veiculoNaoAceitaHodometroRetrocedendo` |
-| #9 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
-| #10 | 4 | ✅ Corrigido (CPF guardado só com dígitos) | `894c6b1` | testes na etapa 6 |
-| #11 | 4 | ✅ Corrigido (ReservaService ganhou construtor com Clock) | `894c6b1` | testes na etapa 6 |
-| #12 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
-| #13 | 4 | ✅ Corrigido (ManutencaoService.iniciar + opção 8 em TelaManutencao) | `894c6b1` | testes na etapa 6 |
-| #14 | 2 | ✅ Corrigido (Veiculo bloqueia MANUTENCAO→ALUGADO e ALUGADO→ALUGADO) | `ff8b95b` | testes na etapa 6 |
-| #15 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
-| #16 | 4 | ✅ Corrigido (nova classe Placa) | `894c6b1` | testes na etapa 6 |
-| #17 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #18 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
-| #19 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #20 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
-| #21 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
-| #22 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #23 | 2 | ✅ Corrigido (novas classes Cpf e Email) | `ff8b95b` | testes na etapa 6 |
-| #24 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #25 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #26 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
-| #27 | 5 | ✅ Corrigido | `776e3b6` | testes na etapa 6 |
-| #28 | 5 | ✅ Corrigido | `776e3b6` | testes na etapa 6 |
+| #9 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.retiradaAntecipadaNaoSobrepoeReservaDeOutro` |
+| #10 | 4 | ✅ Corrigido (CPF guardado só com dígitos) | `894c6b1` | `ServicosRegrasTest.retiradaExigeCpfValido`, `ServicosRegrasTest.reservaExigeCpfValido`, `ServicosRegrasTest.cpfFormatadoEncontraAReserva` |
+| #11 | 4 | ✅ Corrigido (ReservaService ganhou construtor com Clock) | `894c6b1` | `ServicosRegrasTest.reservaNaoPodeSerNoPassado` |
+| #12 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.disponibilidadeRejeitaPeriodoInvertido` |
+| #13 | 4 | ✅ Corrigido (ManutencaoService.iniciar + opção 8 em TelaManutencao) | `894c6b1` | `ServicosRegrasTest.naoConcluiManutencaoNaoIniciada`, `ServicosRegrasTest.naoCancelaManutencaoJaCancelada`; `IntegracaoRegrasNegocioTest.manutencaoBloqueiaReservaETransitaParaConcluida` |
+| #14 | 2 | ✅ Corrigido (Veiculo bloqueia MANUTENCAO→ALUGADO e ALUGADO→ALUGADO) | `ff8b95b` | `ModelValidacaoTest.reservaCanceladaNaoVoltaAtiva`, `ModelValidacaoTest.manutencaoFinalizadaNaoMudaDeStatus`, `ModelValidacaoTest.veiculoEmManutencaoNaoPodeSerAlugado` |
+| #15 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.manutencaoExigeTipoEPrioridade`, `ServicosRegrasTest.naoDuplicaManutencaoAtiva` |
+| #16 | 4 | ✅ Corrigido (nova classe Placa) | `894c6b1` | `ServicosRegrasTest.cadastroRejeitaPlacaInvalida`, `ServicosRegrasTest.cadastroRejeitaDiariaNaN`, `ServicosRegrasTest.cadastroRejeitaAnoInvalido`, `ServicosRegrasTest.cadastroRejeitaModeloEmBranco` |
+| #17 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.veiculoExigeCategoria`, `ModelValidacaoTest.setterRejeitaDiariaNegativa` |
+| #18 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.listarRetornaCopia` |
+| #19 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.usuarioExigePerfil` |
+| #20 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.emailComDuasArrobasEInvalido` |
+| #21 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.categoriaDuplicadaIgnoraCaixa` |
+| #22 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.categoriaExigeNome` |
+| #23 | 2 | ✅ Corrigido (novas classes Cpf e Email) | `ff8b95b` | `ModelValidacaoTest.clienteRejeitaCpfInvalido`, `ModelValidacaoTest.clienteRejeitaCnhInvalida`, `ModelValidacaoTest.clienteRejeitaEmailInvalido`, `ModelValidacaoTest.clienteRejeitaTelefoneInvalido` |
+| #24 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.aluguelRejeitaPrevistaAntesDaRetirada` |
+| #25 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.reservaModeloRejeitaFimAntesInicio`, `ModelValidacaoTest.manutencaoModeloRejeitaFimAntesInicio` |
+| #26 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.historicoRejeitaAluguelEmAndamento` |
+| #27 | 5 | ✅ Corrigido | `776e3b6` | `UiEntradaTest.lerPrioridadeInvalidaLanca`, `UiEntradaTest.lerTipoInvalidoLanca` |
+| #28 | 5 | ✅ Corrigido | `776e3b6` | `UiEntradaTest.decimalRejeitaNaN` |
 | #29 | 3 | ✅ Corrigido | `bb8f3cd` | `EstruturasTest.filaVaziaLanca`, `filaRejeitaNull` |
 | #30 | 3 | ✅ Corrigido (atenderProximo agora lança RegraNegocioException com a fila vazia) | `bb8f3cd` | `EstruturasTest.filaPrioridadeVaziaLanca`, `filaRejeitaNull` |
 | #31 | 3 | ✅ Corrigido | `bb8f3cd` | `EstruturasTest.listaRejeitaNull` |
 | #32 | 3 | ✅ Corrigido (buscarPorId/Email seguem retornando null: o ServicoUsuario converte em exceção) | `bb8f3cd` | `EstruturasTest.listaUsuariosRejeitaNull` |
-| #33 | 4 | ✅ Corrigido (CategoriaService.buscarPorId lança; VeiculoService.buscarObrigatorio novo; buscarPorPlaca/buscarPorNome seguem opcionais) | `894c6b1` | testes na etapa 6 |
-| #34 | 4 | ✅ Corrigido (ReservaService.buscarReservaAtiva segue devolvendo Optional.empty) | `894c6b1` | testes na etapa 6 |
-| #35 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
-| #36 | 4 | ✅ Corrigido | `894c6b1` | testes na etapa 6 |
+| #33 | 4 | ✅ Corrigido (CategoriaService.buscarPorId lança; VeiculoService.buscarObrigatorio novo; buscarPorPlaca/buscarPorNome seguem opcionais; fila vazia em `bb8f3cd`) | `894c6b1` | `ServicosRegrasTest.buscarCategoriaInexistenteLanca`, `ServicosRegrasTest.buscarVeiculoObrigatorioLanca`, `ServicosRegrasTest.filaDeManutencaoVaziaLanca` |
+| #34 | 4 | ✅ Corrigido (ReservaService.buscarReservaAtiva segue devolvendo Optional.empty) | `894c6b1` | `ServicosRegrasTest.consultaPeriodoNullLanca` |
+| #35 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.limiteKmZeroLanca`, `ModelValidacaoTest.limiteKmZeroLancaNaPrioridade` |
+| #36 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.servicoExigeDependencias` |
+
+Suíte final: **71 testes, todos passando** (`mvn test`), contra 6 antes da
+auditoria. Testes por camada: `ModelValidacaoTest`, `ServicosRegrasTest`,
+`EstruturasTest`, `UiEntradaTest`, além do `IntegracaoRegrasNegocioTest`.
+
+## 8. Decisões tomadas durante a correção
+
+Contratos definidos no pedido de correção (seção 6):
+
+- **#1**: `VeiculoService.cadastrar/removerPorPlaca/ordenar` recebem o `Usuario` solicitante como 1º parâmetro. A assinatura antiga foi removida.
+- **#2**: as sobrecargas sem solicitante ficaram `private`, e foi criado `cadastrarAdministradorInicial`.
+- **#13**: criado `ManutencaoService.iniciar(id)`. `concluir` exige EM_ANDAMENTO. Nova opção "8 - Iniciar manutenção" na TelaManutencao.
+- **#29/#30**: `atenderProximo`/`proximoDaFila` lançam `RegraNegocioException("Fila de manutenção vazia.")`.
+
+Decisões tomadas pelo executor:
+
+1. **pom.xml**: a quebra de linha antes de `<?xml` foi removida (`fd3ba66`). Sem isso, o `mvn test` não rodava.
+2. **Permissões do #1**: `cadastrar` exige CADASTRAR_VEICULO, `removerPorPlaca` exige EDITAR_VEICULO e `ordenar` exige CONSULTAR_VEICULOS (é uma consulta do US02; o ATENDENTE continua podendo ordenar). "Atualizar": o VeiculoService não tem operação de edição iniciada pelo usuário. `atualizarStatus`/`atualizarQuilometragem` são chamadas internas de outros serviços (VeiculoPort) e não receberam solicitante.
+3. **`removerPorPlaca` virou `void`**: retornava sempre `true`, já que as falhas são exceções.
+4. **Exceções do model**: o model lança `IllegalArgumentException`/`IllegalStateException`, porque `RegraNegocioException` fica no pacote service. Os serviços validam antes e lançam `RegraNegocioException`.
+5. **Tolerância do hodômetro (#8)**: aceita-se uma diferença menor que 1 km (`Math.floor`), porque a retirada e a devolução trabalham com km inteiro arredondado.
+6. **Transições do Veiculo (#14)**: só as transições perigosas ficaram bloqueadas (MANUTENCAO→ALUGADO e ALUGADO→ALUGADO). As demais continuam permitidas, porque os serviços as usam de forma legítima (reservas múltiplas, encaminhamento na devolução).
+7. **CPF (#10)**: o CPF é validado com dígito verificador e guardado só com dígitos, para que "529.982.247-25" e "52998224725" encontrem a mesma reserva e o mesmo histórico.
+8. **ReservaService (#11)**: ganhou um construtor com `Clock`, como o AluguelService, para os testes com data fixa.
+9. **Liberação do veículo (#4/#5)**: `cancelar` (reserva e manutenção) e `concluir` só devolvem DISPONIVEL se o veículo estiver no status correspondente (RESERVADO ou MANUTENCAO) e sem outra reserva ou manutenção ativa.
+10. **`encaminharParaManutencao`**: não cria uma 2ª manutenção se já houver uma ativa para a placa (consistente com #6/#15). Apenas bloqueia o veículo.
+11. **`atenderProximo` com veículo alugado (#6)**: lança `VeiculoIndisponivelException` e mantém a manutenção na fila.
+12. **EOF (C3)**: `Entrada` chama `System.exit(0)` com mensagem. Lançar exceção faria o `catch` central do ConsoleMenu entrar em laço infinito.
+13. **C4**: foi resolvido na etapa 4 junto com o #10, porque a correção é nos serviços.
+14. **Fila vazia (#29/#30)**: a adaptação de `atenderProximo`/`TelaManutencao` foi feita na etapa 3, para o console não quebrar entre etapas.
+15. **Status do relatório**: as tabelas originais (seções 1–6) foram preservadas sem alteração. O andamento fica nesta seção 7, atualizada em um commit `docs:` após cada etapa.
+
+Testes existentes alterados (`IntegracaoRegrasNegocioTest`):
+
+- O `Cenario` cria um ADMINISTRADOR (via `cadastrarAdministradorInicial`) e o passa a `veiculos.cadastrar`.
+- O `Cenario` usa um `ReservaService` com relógio fixo em 28/10/2026: as datas do teste (01/11/2026) já estão no passado e seriam recusadas pelo #11.
+- Os clientes `"cliente"`/`"outro"` viraram CPFs válidos (#10).
+- `manutencaoBloqueiaReservaETransitaParaConcluida` chama `iniciar()` antes de `concluir()` (#13).
+- `usuarioAutenticaEProtegeUltimoAdministrador` usa `cadastrarAdministradorInicial` (#2).
+
+Observações fora do escopo do relatório (não alteradas):
+
+- A devolução põe DISPONIVEL mesmo se o veículo tiver reservas futuras ativas (o ideal seria RESERVADO). A retirada agora barra a sobreposição (#9), então a RN02 continua protegida.
+- `concluir`/`cancelar` de uma manutenção registrada sobre um veículo RESERVADO devolvem DISPONIVEL, e o veículo perde o status RESERVADO.
+- Manutenção "imediata" (sem datas) não bloqueia períodos em `temManutencaoAtivaNoPeriodo`; o bloqueio é feito pelo status MANUTENCAO.
+- `model/Perfil.java` é um arquivo vazio.
