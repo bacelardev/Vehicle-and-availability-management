@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifba.controleveiculos.ui.fx.controller.DashboardController" spacing="16">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Dashboard da frota" styleClass="titulo-tela"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="atualizadoEm" styleClass="dica"/>
+        <Button text="Atualizar" onAction="#atualizar" styleClass="botao-secundario"/>
+    </HBox>
+    <FlowPane hgap="14" vgap="14">
+        <VBox styleClass="card" spacing="4">
+            <Label text="Veículos na frota" styleClass="card-titulo"/>
+            <Label fx:id="total" text="—" styleClass="card-valor"/>
+        </VBox>
+        <VBox styleClass="card, card-disponivel" spacing="4">
+            <Label text="Disponíveis" styleClass="card-titulo"/>
+            <Label fx:id="disponiveis" text="—" styleClass="card-valor"/>
+        </VBox>
+        <VBox styleClass="card" spacing="4">
+            <Label text="Reservados" styleClass="card-titulo"/>
+            <Label fx:id="reservados" text="—" styleClass="card-valor"/>
+        </VBox>
+        <VBox styleClass="card, card-alerta" spacing="4">
+            <Label text="Alugados" styleClass="card-titulo"/>
+            <Label fx:id="alugados" text="—" styleClass="card-valor"/>
+        </VBox>
+        <VBox styleClass="card, card-perigo" spacing="4">
+            <Label text="Em manutenção" styleClass="card-titulo"/>
+            <Label fx:id="emManutencao" text="—" styleClass="card-valor"/>
+        </VBox>
+        <VBox styleClass="card" spacing="4">
+            <Label text="Reservas realizadas" styleClass="card-titulo"/>
+            <Label fx:id="reservas" text="—" styleClass="card-valor"/>
+        </VBox>
+    </FlowPane>
+    <Label text="Os dados ficam em memória e são perdidos ao fechar o programa." styleClass="dica"/>
+</VBox>
