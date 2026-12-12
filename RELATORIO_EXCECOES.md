@@ -201,11 +201,11 @@ permitir rodar `mvn test`.
 | #26 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
 | #27 | 5 | ⏳ Pendente | — | — |
 | #28 | 5 | ⏳ Pendente | — | — |
-| #29 | 3 | ⏳ Pendente | — | — |
-| #30 | 3 | ⏳ Pendente | — | — |
-| #31 | 3 | ⏳ Pendente | — | — |
-| #32 | 3 | ⏳ Pendente | — | — |
-| #33 | 4 | ⏳ Pendente | — | — |
+| #29 | 3 | ✅ Corrigido | `bb8f3cd` | `EstruturasTest.filaVaziaLanca`, `filaRejeitaNull` |
+| #30 | 3 | ✅ Corrigido (atenderProximo agora lança RegraNegocioException com a fila vazia) | `bb8f3cd` | `EstruturasTest.filaPrioridadeVaziaLanca`, `filaRejeitaNull` |
+| #31 | 3 | ✅ Corrigido | `bb8f3cd` | `EstruturasTest.listaRejeitaNull` |
+| #32 | 3 | ✅ Corrigido (buscarPorId/Email seguem retornando null: o ServicoUsuario converte em exceção) | `bb8f3cd` | `EstruturasTest.listaUsuariosRejeitaNull` |
+| #33 | 4 | ⏳ Parcial: proximoDaFila/atenderProximo já lançam RegraNegocioException; buscas de categoria/veículo na etapa 4 | `bb8f3cd` | — |
 | #34 | 4 | ⏳ Pendente | — | — |
 | #35 | 4 | ⏳ Pendente | — | — |
 | #36 | 4 | ⏳ Pendente | — | — |
