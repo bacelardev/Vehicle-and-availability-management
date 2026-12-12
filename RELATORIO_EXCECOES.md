@@ -268,3 +268,53 @@ Observações fora do escopo do relatório (não alteradas):
 
 - Manutenção "imediata" (sem datas) não bloqueia períodos em `temManutencaoAtivaNoPeriodo`; o bloqueio é feito pelo status MANUTENCAO.
 - ~~Devolução e fim de manutenção ignoravam reservas ativas~~ e ~~`model/Perfil.java` vazio~~: resolvidos na 2ª rodada (A3).
+
+## 9. Interface gráfica (JavaFX): exceção → Alert
+
+Toda ação das telas passa por `TratadorErros.executar(...)`. A tradução fica em
+`ClassificadorErros` (testada sem tela em `ApresentacaoTest`). Exceções vindas de
+handlers do FXML (`RuntimeException(InvocationTargetException(...))`) são desembrulhadas
+antes da classificação. Além disso, `Thread.setDefaultUncaughtExceptionHandler` mostra um
+Alert para qualquer exceção que escape, fora do pulso de layout (`Platform.runLater`).
+
+| Exceção | Tipo de Alert | Título | Mensagem |
+|---------|---------------|--------|----------|
+| `VeiculoIndisponivelException` | WARNING | Veículo indisponível | mensagem da exceção |
+| `RegraNegocioException` | WARNING | Operação não realizada | mensagem da exceção |
+| `IllegalArgumentException` (inclui `NumberFormatException` e a validação prévia de `Campos`) | ERROR | Dados inválidos | mensagem da exceção |
+| `IllegalStateException` | ERROR | Operação não permitida | mensagem da exceção |
+| `SecurityException` | ERROR | Sem permissão | mensagem da exceção |
+| qualquer outra `RuntimeException` / `Throwable` | ERROR | Erro inesperado | `NomeDaClasse: mensagem` (stack trace no terminal) |
+
+Mensagem vazia vira "Sem detalhes adicionais.". Se o próprio Alert falhar, a mensagem vai
+para o stderr. Nenhum caso fecha a janela.
+
+### Decisões da interface gráfica
+
+1. **Permissões**: a GUI espelha o `ConsoleMenu`. Como o ADMINISTRADOR não tem
+   VERIFICAR_DISPONIBILIDADE/REALIZAR_RESERVA/REGISTRAR_*, ele não vê Disponibilidade, Reservas
+   e Aluguéis (igual ao console). As permissões não foram alteradas.
+2. **Histórico de aluguéis**: fica como aba da tela de Aluguéis, sem exigir CONSULTAR_HISTORICO,
+   como no console (`TelaAluguel`); caso contrário, nenhum perfil que acessa Aluguéis o veria.
+3. **"Remover usuário"** = `ServicoUsuario.desativar` (não há exclusão no serviço). O botão
+   fica desabilitado para o próprio usuário e para contas já desativadas.
+4. **Login**: depois da 3ª falha, um aviso é mostrado e a janela fecha, como o console encerra.
+5. **Manutenção pela GUI** é registrada como imediata (sem datas de início e fim), a forma mais
+   simples; entra como AGENDADA e o botão Iniciar fica disponível.
+6. **Categoria**: o diálogo "Nova…" só aparece para quem pode cadastrar veículo
+   (`CategoriaService.cadastrar` não recebe solicitante).
+7. **Métodos novos nos serviços**, só de leitura e com testes (`ConsultasGuiTest`):
+   `ServicoUsuario.possuiUsuarios`, `CategoriaService.listarTodas`,
+   `AluguelService.listarEmAndamento/totalKmPercorridos`, `ManutencaoService.listarFilaPrioridade`
+   e `ServicoDashboard.indicadores` (record `Indicadores`; `montar` passou a usá-lo, com o mesmo texto).
+8. **Composição**: `Composicao` (pacote raiz) monta os serviços para o console e a GUI;
+   `App` passou a usá-la, sem mudar o comportamento do console.
+9. **Hora**: o `CampoDataHora` usa hora cheia (Spinner 0–23), como pedido (DatePicker + Spinner de hora).
+10. **Sucesso** é mostrado num Label da própria tela, não em Alert, para não interromper o fluxo;
+    erros sempre em Alert.
+11. **Testes da GUI**: TestFX 4.0.18 + Monocle 21.0.2 em modo headless (propriedades no
+    surefire). `FxmlCarregamentoTest` carrega todos os FXML para os dois perfis e
+    `FluxoGuiTest` faz login → cadastrar veículo → consultar disponibilidade, além de perfil,
+    erros e tentativas de login. Por isso o roteiro manual `docs/ROTEIRO_TESTE_GUI.md` não foi
+    necessário.
+
