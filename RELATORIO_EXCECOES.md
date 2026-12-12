@@ -179,26 +179,26 @@ permitir rodar `mvn test`.
 | #4 | 4 | ⏳ Pendente | — | — |
 | #5 | 4 | ⏳ Pendente | — | — |
 | #6 | 4 | ⏳ Pendente | — | — |
-| #7 | 2 | ⏳ Pendente | — | — |
-| #8 | 2/4 | ⏳ Pendente | — | — |
+| #7 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.aluguelNaoFinalizaDuasVezes`, `aluguelRejeitaKmMenorNoModelo`, `aluguelRejeitaDevolucaoAntesDaRetirada` |
+| #8 | 2/4 | ⏳ Parcial: model corrigido (IllegalArgumentException); serviço na etapa 4 | `ff8b95b` | `ModelValidacaoTest.veiculoNaoAceitaHodometroRetrocedendo` |
 | #9 | 4 | ⏳ Pendente | — | — |
 | #10 | 4 | ⏳ Pendente | — | — |
 | #11 | 4 | ⏳ Pendente | — | — |
 | #12 | 4 | ⏳ Pendente | — | — |
 | #13 | 4 | ⏳ Pendente | — | — |
-| #14 | 2 | ⏳ Pendente | — | — |
+| #14 | 2 | ✅ Corrigido (Veiculo bloqueia MANUTENCAO→ALUGADO e ALUGADO→ALUGADO) | `ff8b95b` | testes na etapa 6 |
 | #15 | 4 | ⏳ Pendente | — | — |
 | #16 | 4 | ⏳ Pendente | — | — |
-| #17 | 2 | ⏳ Pendente | — | — |
+| #17 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
 | #18 | 4 | ⏳ Pendente | — | — |
-| #19 | 2 | ⏳ Pendente | — | — |
+| #19 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
 | #20 | 4 | ⏳ Pendente | — | — |
 | #21 | 4 | ⏳ Pendente | — | — |
-| #22 | 2 | ⏳ Pendente | — | — |
-| #23 | 2 | ⏳ Pendente | — | — |
-| #24 | 2 | ⏳ Pendente | — | — |
-| #25 | 2 | ⏳ Pendente | — | — |
-| #26 | 2 | ⏳ Pendente | — | — |
+| #22 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
+| #23 | 2 | ✅ Corrigido (novas classes Cpf e Email) | `ff8b95b` | testes na etapa 6 |
+| #24 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
+| #25 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
+| #26 | 2 | ✅ Corrigido | `ff8b95b` | testes na etapa 6 |
 | #27 | 5 | ⏳ Pendente | — | — |
 | #28 | 5 | ⏳ Pendente | — | — |
 | #29 | 3 | ⏳ Pendente | — | — |
