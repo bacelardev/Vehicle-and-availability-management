@@ -17,7 +17,12 @@ public class HistoricoAluguel {
 
     private final Lista<Aluguel> registros = new Lista<>();
 
+    /** Só aluguéis finalizados entram no histórico (#26). */
     public void registrar(Aluguel aluguel) {
+        java.util.Objects.requireNonNull(aluguel, "Aluguel é obrigatório.");
+        if (aluguel.estaEmAndamento()) {
+            throw new IllegalStateException("Só aluguéis finalizados podem ser registrados no histórico.");
+        }
         registros.adicionar(aluguel);
     }
 

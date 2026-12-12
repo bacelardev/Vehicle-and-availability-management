@@ -28,12 +28,18 @@ public class Aluguel {
     public Aluguel(long id, String placa, String clienteId, Long reservaId,
                    LocalDateTime dataRetirada, int kmRetirada, LocalDateTime dataPrevistaDevolucao) {
         this.id = id;
-        this.placa = Objects.requireNonNull(placa, "Placa é obrigatória.").toUpperCase();
-        this.clienteId = Objects.requireNonNull(clienteId, "Cliente é obrigatório.");
+        this.placa = exigirTexto(placa, "Placa é obrigatória.").toUpperCase();
+        this.clienteId = exigirTexto(clienteId, "Cliente é obrigatório.");
         this.reservaId = reservaId;
         this.dataRetirada = Objects.requireNonNull(dataRetirada, "Data retirada é obrigatória.");
+        if (kmRetirada < 0) {
+            throw new IllegalArgumentException("A quilometragem de retirada não pode ser negativa.");
+        }
         this.kmRetirada = kmRetirada;
         this.dataPrevistaDevolucao = Objects.requireNonNull(dataPrevistaDevolucao, "Data prevista é obrigatória.");
+        if (!dataPrevistaDevolucao.isAfter(dataRetirada)) {
+            throw new IllegalArgumentException("A data prevista de devolução deve ser posterior à retirada.");
+        }
         this.status = StatusAluguel.EM_ANDAMENTO;
     }
 
@@ -56,8 +62,20 @@ public class Aluguel {
         return !calcularAtraso().isZero();
     }
 
+    /** Finaliza o aluguel; só pode ocorrer uma vez e respeitando a RN04 (#7). */
     public void finalizar(LocalDateTime dataDevolucao, int kmDevolucao, String observacoes) {
-        this.dataDevolucao = Objects.requireNonNull(dataDevolucao, "Data devolução é obrigatória.");
+        if (status == StatusAluguel.FINALIZADO) {
+            throw new IllegalStateException("O aluguel " + id + " já foi finalizado.");
+        }
+        Objects.requireNonNull(dataDevolucao, "Data devolução é obrigatória.");
+        if (dataDevolucao.isBefore(dataRetirada)) {
+            throw new IllegalArgumentException("A devolução não pode ser anterior à retirada.");
+        }
+        if (kmDevolucao < kmRetirada) {
+            throw new IllegalArgumentException("RN04: a quilometragem de devolução (" + kmDevolucao
+                    + ") não pode ser menor que a de retirada (" + kmRetirada + ").");
+        }
+        this.dataDevolucao = dataDevolucao;
         this.kmDevolucao = kmDevolucao;
         this.observacoesDevolucao = observacoes;
         this.status = StatusAluguel.FINALIZADO;
@@ -71,6 +89,12 @@ public class Aluguel {
         if (kmDevolucao == null || dataDevolucao == null) {
             throw new IllegalStateException("Aluguel ainda não foi devolvido.");
         }
+    }
+
+    private static String exigirTexto(String valor, String mensagem) {
+        Objects.requireNonNull(valor, mensagem);
+        if (valor.isBlank()) throw new IllegalArgumentException(mensagem);
+        return valor.trim();
     }
 
     public long getId() { return id; }

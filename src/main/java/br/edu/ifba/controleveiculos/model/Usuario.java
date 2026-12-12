@@ -26,10 +26,10 @@ public class Usuario {
 
     public Usuario(int id, String nome, String email, String senha, PerfilUsuario perfil) {
         this.id = id;
-        this.nome = nome;
-        this.email = email;
+        setNome(nome);
+        setEmail(email);
+        setPerfil(perfil);
         this.senhaHash = gerarHash(senha);
-        this.perfil = perfil;
         this.ativo = true;
     }
 
@@ -63,7 +63,7 @@ public class Usuario {
     }
 
     public boolean autenticar(String email, String senha) {
-        return ativo && this.email.equalsIgnoreCase(email.trim()) && verificarSenha(senha);
+        return ativo && email != null && this.email.equalsIgnoreCase(email.trim()) && verificarSenha(senha);
     }
 
     public boolean temPermissao(Permissao permissao) {
@@ -82,16 +82,24 @@ public class Usuario {
         return nome;
     }
 
+    /** Nome obrigatório (#19). */
     public void setNome(String nome) {
-        this.nome = nome;
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("O nome é obrigatório.");
+        }
+        this.nome = nome.trim();
     }
 
     public String getEmail() {
         return email;
     }
 
+    /** E-mail obrigatório (#19); o formato é validado em ServicoUsuario. */
     public void setEmail(String email) {
-        this.email = email;
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("O e-mail é obrigatório.");
+        }
+        this.email = email.trim();
     }
 
     public void setSenha(String senha) {
@@ -102,8 +110,9 @@ public class Usuario {
         return perfil;
     }
 
+    /** Perfil obrigatório (#19). */
     public void setPerfil(PerfilUsuario perfil) {
-        this.perfil = perfil;
+        this.perfil = java.util.Objects.requireNonNull(perfil, "O perfil é obrigatório.");
     }
 
     public boolean isAtivo() {

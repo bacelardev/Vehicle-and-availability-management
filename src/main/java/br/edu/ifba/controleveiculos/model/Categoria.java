@@ -12,8 +12,8 @@ public class Categoria {
 
     public Categoria(int id, String nome, String descricao) {
         this.id = id;
-        this.nome = nome;
-        this.descricao = descricao;
+        setNome(nome);
+        setDescricao(descricao);
     }
 
     public int getId() {
@@ -28,12 +28,16 @@ public class Categoria {
         return descricao;
     }
 
+    /** O nome é obrigatório (#22). */
     public void setNome(String nome) {
-        this.nome = nome;
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("O nome da categoria é obrigatório.");
+        }
+        this.nome = nome.trim();
     }
 
     public void setDescricao(String descricao) {
-        this.descricao = descricao;
+        this.descricao = descricao == null ? "" : descricao.trim();
     }
 
     @Override
