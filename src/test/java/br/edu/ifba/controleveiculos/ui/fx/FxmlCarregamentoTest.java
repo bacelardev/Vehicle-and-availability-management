@@ -64,7 +64,6 @@ class FxmlCarregamentoTest {
             noFx(() -> { a.sessao().entrar(u); return null; });
             assertNotNull(noFx(() -> a.nav().carregar("principal.fxml").raiz()));
             for (Tela tela : PermissoesUi.telasVisiveis(u)) {
-                if (Navegacao.class.getResource(tela.fxml()) == null) continue; // TEMP: telas em construção
                 Navegacao.Carregado<Object> t = noFx(() -> a.nav().carregar(tela.fxml()));
                 assertNotNull(t.raiz(), tela + " para " + u.getPerfil());
                 assertNotNull(t.controller(), tela + " sem controller");

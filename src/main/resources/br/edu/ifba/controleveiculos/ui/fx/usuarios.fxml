@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.edu.ifba.controleveiculos.ui.fx.controller.UsuariosController" spacing="12">
+    <Label text="Usuários" styleClass="titulo-tela"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="secao">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Contas cadastradas" styleClass="titulo-secao"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="botaoRemover" text="Remover selecionado" onAction="#remover" styleClass="botao-perigo"/>
+            </HBox>
+            <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colId" text="#" prefWidth="40"/>
+                    <TableColumn fx:id="colNome" text="Nome" prefWidth="160"/>
+                    <TableColumn fx:id="colEmail" text="E-mail" prefWidth="200"/>
+                    <TableColumn fx:id="colPerfil" text="Perfil" prefWidth="110"/>
+                    <TableColumn fx:id="colSituacao" text="Situação" prefWidth="90"/>
+                </columns>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+            </TableView>
+            <Label fx:id="mensagem" wrapText="true" styleClass="mensagem-sucesso"/>
+        </VBox>
+        <VBox spacing="6" prefWidth="270" minWidth="250" styleClass="secao">
+            <Label text="Dados do usuário" styleClass="titulo-secao"/>
+            <Label text="Selecione uma linha para alterar ou preencha para cadastrar." wrapText="true"
+                   styleClass="dica"/>
+            <Label text="Nome" styleClass="rotulo-campo"/>
+            <TextField fx:id="nome"/>
+            <Label text="E-mail" styleClass="rotulo-campo"/>
+            <TextField fx:id="email"/>
+            <Label fx:id="dicaSenha" text="Senha (mínimo 6 caracteres)" styleClass="rotulo-campo"/>
+            <PasswordField fx:id="senha"/>
+            <Label text="Perfil" styleClass="rotulo-campo"/>
+            <ComboBox fx:id="perfil" maxWidth="Infinity"/>
+            <Region minHeight="6"/>
+            <Button text="Cadastrar novo" onAction="#cadastrar" styleClass="botao-primario" maxWidth="Infinity"/>
+            <Button fx:id="botaoSalvar" text="Salvar alterações" onAction="#salvar" styleClass="botao-secundario"
+                    maxWidth="Infinity"/>
+            <Button text="Limpar formulário" onAction="#limpar" styleClass="botao-secundario" maxWidth="Infinity"/>
+        </VBox>
+    </HBox>
+</VBox>
