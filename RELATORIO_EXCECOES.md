@@ -170,7 +170,7 @@ permitir rodar `mvn test`.
 |---|---|---|---|---|
 | C1 | 1 | ✅ Corrigido | `fd32002` | `ModelValidacaoTest.historicoCompletoNaoLancaClassCast` |
 | C2 | 5 | ✅ Corrigido (ConsoleMenu.executarProtegido + capturas nas telas) | `776e3b6` | `UiEntradaTest.executarProtegidoNaoPropagaExcecao` + teste de fumaça do console |
-| C3 | 5 | ✅ Corrigido (System.exit(0) com mensagem: só lançar entraria em laço no catch central) | `776e3b6` | teste de fumaça (stdin encerrado → código 0, sem stack trace) |
+| C3 | 5 | ✅ Corrigido; revisto na 2ª rodada: `Entrada` lança `EntradaEncerradaException`, tratada só em `App.main` (o catch central a relança) | `776e3b6`, `5999696` | `UiEntradaTest.entradaEncerradaLancaExcecao`, `entradaEncerradaNoMeioDeInteiroNaoEntraEmLaco`, `executarProtegidoNaoCapturaEntradaEncerrada` |
 | C4 | 5 | ✅ Corrigido junto com #10 (validação de CPF nos serviços) | `894c6b1` | `ServicosRegrasTest.retiradaExigeCpfValido` |
 | C5 | 5 | ✅ Corrigido (Enter vazio no nome cancela) | `776e3b6` | teste de fumaça (e-mail inválido → pede de novo) |
 | #1 | 4 | ✅ Corrigido (ordenar exige CONSULTAR_VEICULOS; remover exige EDITAR_VEICULO) | `894c6b1` | `ServicosRegrasTest.atendenteNaoCadastraVeiculo`, `atendenteNaoRemoveVeiculo`, `atendenteOrdenaMasAdminRemove` |
@@ -180,7 +180,7 @@ permitir rodar `mvn test`.
 | #5 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.cancelarManutencaoIgnoraOutrosVeiculos` |
 | #6 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.atenderProximoNaoAfetaVeiculoAlugado`, `identificarNecessidadesNaoDuplica`, `identificarNecessidadesIgnoraVeiculoAlugado` |
 | #7 | 2 | ✅ Corrigido | `ff8b95b` | `ModelValidacaoTest.aluguelNaoFinalizaDuasVezes`, `aluguelRejeitaKmMenorNoModelo`, `aluguelRejeitaDevolucaoAntesDaRetirada` |
-| #8 | 2/4 | ✅ Corrigido (model em `ff8b95b`, serviço aqui) | `894c6b1` | `ServicosRegrasTest.hodometroNaoRetrocede`, `ModelValidacaoTest.veiculoNaoAceitaHodometroRetrocedendo` |
+| #8 | 2/4 | ✅ Corrigido; tolerância de 1 km removida na 2ª rodada (arredonda antes de comparar) | `894c6b1`, `794c2ba` | `ServicosRegrasTest.hodometroNaoRetrocede`, `hodometroComparaComKmArredondada`, `hodometroAceitaKmIgualAoArredondamento`, `ModelValidacaoTest.hodometroNaoAceitaFracaoMenor` |
 | #9 | 4 | ✅ Corrigido | `894c6b1` | `ServicosRegrasTest.retiradaAntecipadaNaoSobrepoeReservaDeOutro` |
 | #10 | 4 | ✅ Corrigido (CPF guardado só com dígitos) | `894c6b1` | `ServicosRegrasTest.retiradaExigeCpfValido`, `ServicosRegrasTest.reservaExigeCpfValido`, `ServicosRegrasTest.cpfFormatadoEncontraAReserva` |
 | #11 | 4 | ✅ Corrigido (ReservaService ganhou construtor com Clock) | `894c6b1` | `ServicosRegrasTest.reservaNaoPodeSerNoPassado` |
@@ -214,6 +214,19 @@ Suíte final: **71 testes, todos passando** (`mvn test`), contra 6 antes da
 auditoria. Testes por camada: `ModelValidacaoTest`, `ServicosRegrasTest`,
 `EstruturasTest`, `UiEntradaTest`, além do `IntegracaoRegrasNegocioTest`.
 
+### 2ª rodada (branch `fix/auditoria-excecoes`)
+
+| Item | Status | Commit | Teste que cobre |
+|------|--------|--------|-----------------|
+| A1 – hodômetro sem tolerância | ✅ | `794c2ba` | `ServicosRegrasTest.hodometroComparaComKmArredondada`, `hodometroAceitaKmIgualAoArredondamento`, `ModelValidacaoTest.hodometroNaoAceitaFracaoMenor` |
+| A2 – `EntradaEncerradaException` no lugar de `System.exit` | ✅ | `5999696` | `UiEntradaTest` (3 testes novos) |
+| A3a – devolução respeita reserva ativa | ✅ | `1ae8818` | `ServicosRegrasTest.devolucaoComReservaFuturaDeixaReservado`, `devolucaoSemReservaDeixaDisponivel` |
+| A3b – fim da manutenção respeita reserva ativa | ✅ | `1ae8818` | `ServicosRegrasTest.concluirManutencaoRestauraReservado`, `cancelarManutencaoRestauraReservado`, `concluirManutencaoSemReservaRestauraDisponivel` |
+| A3c – `model/Perfil.java` removido | ✅ | `1ae8818` | compilação (não havia referências) |
+| A4 – `Clock` só nos testes | ✅ verificado | — | ver decisão 16 |
+
+Suíte após a 2ª rodada: **82 testes, todos passando**.
+
 ## 8. Decisões tomadas durante a correção
 
 Contratos definidos no pedido de correção (seção 6):
@@ -229,17 +242,19 @@ Decisões tomadas pelo executor:
 2. **Permissões do #1**: `cadastrar` exige CADASTRAR_VEICULO, `removerPorPlaca` exige EDITAR_VEICULO e `ordenar` exige CONSULTAR_VEICULOS (é uma consulta do US02; o ATENDENTE continua podendo ordenar). "Atualizar": o VeiculoService não tem operação de edição iniciada pelo usuário. `atualizarStatus`/`atualizarQuilometragem` são chamadas internas de outros serviços (VeiculoPort) e não receberam solicitante.
 3. **`removerPorPlaca` virou `void`**: retornava sempre `true`, já que as falhas são exceções.
 4. **Exceções do model**: o model lança `IllegalArgumentException`/`IllegalStateException`, porque `RegraNegocioException` fica no pacote service. Os serviços validam antes e lançam `RegraNegocioException`.
-5. **Tolerância do hodômetro (#8)**: aceita-se uma diferença menor que 1 km (`Math.floor`), porque a retirada e a devolução trabalham com km inteiro arredondado.
+5. **Hodômetro (#8)** (revisto na 2ª rodada, A1): não há tolerância. O serviço arredonda a km atual (`Math.round`) **antes** de comparar; km nova menor que a arredondada → `RegraNegocioException`. Km igual ao arredondamento é aceita sem retroceder o valor fracionário guardado. O model (`Veiculo.setQuilometragemAtual`) recusa qualquer valor menor (`IllegalArgumentException`).
 6. **Transições do Veiculo (#14)**: só as transições perigosas ficaram bloqueadas (MANUTENCAO→ALUGADO e ALUGADO→ALUGADO). As demais continuam permitidas, porque os serviços as usam de forma legítima (reservas múltiplas, encaminhamento na devolução).
 7. **CPF (#10)**: o CPF é validado com dígito verificador e guardado só com dígitos, para que "529.982.247-25" e "52998224725" encontrem a mesma reserva e o mesmo histórico.
 8. **ReservaService (#11)**: ganhou um construtor com `Clock`, como o AluguelService, para os testes com data fixa.
 9. **Liberação do veículo (#4/#5)**: `cancelar` (reserva e manutenção) e `concluir` só devolvem DISPONIVEL se o veículo estiver no status correspondente (RESERVADO ou MANUTENCAO) e sem outra reserva ou manutenção ativa.
 10. **`encaminharParaManutencao`**: não cria uma 2ª manutenção se já houver uma ativa para a placa (consistente com #6/#15). Apenas bloqueia o veículo.
 11. **`atenderProximo` com veículo alugado (#6)**: lança `VeiculoIndisponivelException` e mantém a manutenção na fila.
-12. **EOF (C3)**: `Entrada` chama `System.exit(0)` com mensagem. Lançar exceção faria o `catch` central do ConsoleMenu entrar em laço infinito.
+12. **EOF (C3)** (revisto na 2ª rodada, A2): `Entrada` lança `EntradaEncerradaException` (unchecked, pacote `ui`). `ConsoleMenu.executarProtegido` a relança explicitamente antes do `catch (RuntimeException)`, o que evita o laço infinito, e só `App.main` a trata, imprimindo "Entrada encerrada. O programa foi finalizado." e saindo com código 0. Não há mais `System.exit` no projeto.
 13. **C4**: foi resolvido na etapa 4 junto com o #10, porque a correção é nos serviços.
 14. **Fila vazia (#29/#30)**: a adaptação de `atenderProximo`/`TelaManutencao` foi feita na etapa 3, para o console não quebrar entre etapas.
 15. **Status do relatório**: as tabelas originais (seções 1–6) foram preservadas sem alteração. O andamento fica nesta seção 7, atualizada em um commit `docs:` após cada etapa.
+16. **Relógio (A4)**: o `Clock` injetável existe só em `AluguelService` e `ReservaService`; os construtores usados em produção (`App`) delegam para `Clock.systemDefaultZone()`, e só os testes passam relógio fixo. `ManutencaoService` (registro de manutenção encaminhada e de necessidades) e os construtores de `Reserva`/`Manutencao` usam `LocalDateTime.now()` direto, ou seja, o relógio do sistema: o comportamento de produção é o mesmo. Não foi injetado `Clock` neles porque nenhum teste depende dessas datas.
+17. **Status após devolução/manutenção (A3)**: `ReservaPort` ganhou `existeReservaAtiva(placa)` (qualquer reserva ATIVA, presente ou futura). Na devolução a ordem é: manutenção necessária ou ativa → MANUTENCAO; reserva ativa → RESERVADO; senão DISPONIVEL. O `ManutencaoService` recebe o `ReservaPort` por setter (`conectarReservas`), porque o `ReservaService` já depende do `ManutencaoService` pelo construtor. Sem a conexão, o comportamento é o antigo (DISPONIVEL); `App` e os testes fazem a conexão.
 
 Testes existentes alterados (`IntegracaoRegrasNegocioTest`):
 
@@ -251,7 +266,5 @@ Testes existentes alterados (`IntegracaoRegrasNegocioTest`):
 
 Observações fora do escopo do relatório (não alteradas):
 
-- A devolução põe DISPONIVEL mesmo se o veículo tiver reservas futuras ativas (o ideal seria RESERVADO). A retirada agora barra a sobreposição (#9), então a RN02 continua protegida.
-- `concluir`/`cancelar` de uma manutenção registrada sobre um veículo RESERVADO devolvem DISPONIVEL, e o veículo perde o status RESERVADO.
 - Manutenção "imediata" (sem datas) não bloqueia períodos em `temManutencaoAtivaNoPeriodo`; o bloqueio é feito pelo status MANUTENCAO.
-- `model/Perfil.java` é um arquivo vazio.
+- ~~Devolução e fim de manutenção ignoravam reservas ativas~~ e ~~`model/Perfil.java` vazio~~: resolvidos na 2ª rodada (A3).
