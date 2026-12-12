@@ -120,11 +120,7 @@ public class TelaManutencao {
     }
 
     private void atenderProximo() {
-        Manutencao m = manutencao.atenderProximo();
-        if (m == null) {
-            System.out.println("Nenhuma manutenção na fila.");
-            return;
-        }
+        Manutencao m = manutencao.atenderProximo(); // fila vazia: RegraNegocioException
         System.out.println("Atendendo: " + m);
     }
 

@@ -30,8 +30,9 @@ public class Lista<T> implements Iterable<T> {
     public Lista() {
     }
 
-    /** Insere o elemento ao final da lista. */
+    /** Insere o elemento ao final da lista (null não é aceito). */
     public void adicionar(T elemento) {
+        Objects.requireNonNull(elemento, "Elemento é obrigatório.");
         No<T> novo = new No<>(elemento);
         if (inicio == null) {
             inicio = novo;
@@ -45,6 +46,7 @@ public class Lista<T> implements Iterable<T> {
 
     /** Insere o elemento na posição informada (0-based). */
     public void inserir(int indice, T elemento) {
+        Objects.requireNonNull(elemento, "Elemento é obrigatório.");
         checarPosicaoInsercao(indice);
         if (indice == tamanho) {
             adicionar(elemento);
@@ -85,6 +87,7 @@ public class Lista<T> implements Iterable<T> {
 
     /** Substitui o elemento na posição informada. */
     public void substituir(int indice, T elemento) {
+        Objects.requireNonNull(elemento, "Elemento é obrigatório.");
         checarElemento(indice);
         No<T> atual = inicio;
         for (int i = 0; i < indice; i++) atual = atual.proximo;
@@ -110,6 +113,7 @@ public class Lista<T> implements Iterable<T> {
 
     /** Remove a primeira ocorrência igual ao elemento. Retorna true se removeu. */
     public boolean remover(T elemento) {
+        Objects.requireNonNull(elemento, "Elemento é obrigatório.");
         if (inicio == null) return false;
         if (Objects.equals(inicio.dado, elemento)) {
             inicio = inicio.proximo;
@@ -169,6 +173,7 @@ public class Lista<T> implements Iterable<T> {
      * Utilizado, por exemplo, para encontrar um veículo por placa.
      */
     public T removerSe(Predicate<T> predicado) {
+        Objects.requireNonNull(predicado, "Predicado é obrigatório.");
         if (inicio == null) return null;
         if (predicado.test(inicio.dado)) {
             T r = inicio.dado;

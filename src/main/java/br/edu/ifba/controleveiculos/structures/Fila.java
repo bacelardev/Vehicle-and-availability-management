@@ -2,6 +2,7 @@ package br.edu.ifba.controleveiculos.structures;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 /**
  * Fila simplesmente encadeada genérica (FIFO).
@@ -30,8 +31,9 @@ public class Fila<T> implements Iterable<T> {
     public Fila() {
     }
 
-    /** Enfileira um elemento no fim da fila. */
+    /** Enfileira um elemento no fim da fila (null não é aceito). */
     public void enfileirar(T dado) {
+        Objects.requireNonNull(dado, "Elemento é obrigatório.");
         No<T> novo = new No<>(dado);
         if (estaVazia()) {
             inicio = fim = novo;
@@ -42,9 +44,9 @@ public class Fila<T> implements Iterable<T> {
         tamanho++;
     }
 
-    /** Desenfileira e retorna o elemento do início, ou null se vazia. */
+    /** Desenfileira e retorna o elemento do início. */
     public T desenfileirar() {
-        if (estaVazia()) return null;
+        exigirNaoVazia();
         T dado = inicio.dado;
         inicio = inicio.proximo;
         if (inicio == null) fim = null;
@@ -52,9 +54,14 @@ public class Fila<T> implements Iterable<T> {
         return dado;
     }
 
-    /** Consulta o elemento do início sem removê-lo, ou null se vazia. */
+    /** Consulta o elemento do início sem removê-lo. */
     public T consultarFrente() {
-        return estaVazia() ? null : inicio.dado;
+        exigirNaoVazia();
+        return inicio.dado;
+    }
+
+    private void exigirNaoVazia() {
+        if (estaVazia()) throw new NoSuchElementException("Fila vazia.");
     }
 
     public boolean estaVazia() {

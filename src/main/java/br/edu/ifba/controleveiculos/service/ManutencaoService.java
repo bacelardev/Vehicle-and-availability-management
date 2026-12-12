@@ -188,13 +188,16 @@ public class ManutencaoService implements ManutencaoPort {
         return resultado;
     }
 
+    /** Próxima manutenção da fila de prioridade, sem removê-la. */
     public Manutencao proximoDaFila() {
+        exigirFilaNaoVazia();
         return filaPrioridade.consultarFrente();
     }
 
+    /** Inicia o atendimento da próxima manutenção da fila de prioridade. */
     public Manutencao atenderProximo() {
+        exigirFilaNaoVazia();
         Manutencao m = filaPrioridade.desenfileirar();
-        if (m == null) return null;
         filaEspera.remover(m);
         m.setStatus(StatusManutencao.EM_ANDAMENTO);
         veiculos.atualizarStatus(m.getPlaca(), StatusVeiculo.MANUTENCAO);
@@ -212,6 +215,12 @@ public class ManutencaoService implements ManutencaoPort {
     private void registrarSilencioso(Manutencao m) {
         todos.adicionar(m);
         filaPrioridade.enfileirar(m, m.getPrioridade().getNivel());
+    }
+
+    private void exigirFilaNaoVazia() {
+        if (filaPrioridade.estaVazia()) {
+            throw new RegraNegocioException("Fila de manutenção vazia.");
+        }
     }
 
     private long proximoId() {

@@ -68,7 +68,7 @@ public class FilaPrioridade<T> implements Iterable<T> {
 
     /** Desenfileira o elemento de maior prioridade (FIFO no empate). */
     public T desenfileirar() {
-        if (estaVazia()) return null;
+        exigirNaoVazia();
         T dado = inicio.dado;
         inicio = inicio.proximo;
         tamanho--;
@@ -77,7 +77,12 @@ public class FilaPrioridade<T> implements Iterable<T> {
 
     /** Consulta o elemento de maior prioridade sem removê-lo. */
     public T consultarFrente() {
-        return estaVazia() ? null : inicio.dado;
+        exigirNaoVazia();
+        return inicio.dado;
+    }
+
+    private void exigirNaoVazia() {
+        if (estaVazia()) throw new NoSuchElementException("Fila de prioridade vazia.");
     }
 
     public boolean estaVazia() {

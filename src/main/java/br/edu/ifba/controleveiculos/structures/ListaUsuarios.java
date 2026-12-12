@@ -32,6 +32,7 @@ public class ListaUsuarios {
     }
 
     public void anexar(Usuario usuario) {
+        java.util.Objects.requireNonNull(usuario, "Usuário é obrigatório.");
         if (estaCheia()) {
             throw new IllegalStateException("Lista de usuários cheia.");
         }
